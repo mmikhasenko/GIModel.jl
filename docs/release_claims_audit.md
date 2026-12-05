@@ -8,12 +8,6 @@ in the rate input ledger (retired during GIPaper cleanup). The findings
 below describe the pre-cleanup baseline; observable ownership and the active
 Lambda entry have since been corrected.
 
-Follow-up (v0.5.0): the analytic Table IV/V model (`StrongDecayModel`,
-`DecayChannel`, `TableVReference` and related names) moved from
-QuarkModelTransitions to `GIPaper/src/sho_strong_decays.jl`. Rows below that
-cite `strong_decays.jl`, `TableVReference` or GIPaper's import of `DecayChannel`
-describe the earlier layout.
-
 Audit date: 2026-09-26. Source baseline: `cfada91`. This is an investigation and cleanup basis, not a change to physics or package ownership. Source paths below are relative to the repository root. Paper-equation attribution here records the implementation's documented provenance; this audit does not independently rederive every equation from the original PDF.
 
 ## Claims and verdicts
