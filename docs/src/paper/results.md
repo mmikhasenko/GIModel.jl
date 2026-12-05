@@ -54,7 +54,9 @@ isoscalar channels use the literal Eq. (16) or ideal mixing. Source:
 
 Table V was computed in the paper with a single Gaussian wavefunction
 (``\beta = 0.40`` GeV) for all mesons and two fitted strengths, ``A`` and
-``S_0``. Refitting ``A`` and ``S_0`` to the same two decays gives
+``S_0``. With that choice every amplitude has a closed form, a polynomial in
+``q/\beta`` times a Gaussian; GIPaper implements this analytic model
+(`GIPaper/src/sho_strong_decays.jl`). Refitting ``A`` and ``S_0`` to the same two decays gives
 ``A = 1.644`` and ``S_0 = 3.291`` (paper: 1.67 and 3.27). With them, every
 Table V amplitude that has a paper value is reproduced, most to within a few
 percent.
@@ -64,6 +66,14 @@ leading constant ``S_0`` for the structure-dependent amplitudes (``S``, ``D``,
 ``P`` classes), not the full ``q``-dependent polynomial printed in Table IV.
 Kinematics use current PDG masses, which accounts for most of the small
 differences. Source: [Table V report](reports/table_v_reproduction.md).
+
+The single Gaussians are the limit of GIModel's oscillator solver with one
+basis function at fixed ``\beta``. With such states, [`PseudoscalarEmission`](@ref)
+reproduces the closed forms of Table IV exactly; GIPaper's tests check this.
+The leading-``S_0`` truncation, and the paper's use of one strength ``A`` for
+the related classes ``A'``, ``A''`` and ``A_0``, are not limits of any
+wavefunction: they are simplifications of the amplitude algebra and exist only
+in the analytic model.
 
 This reproduction deliberately uses the paper's simplification. Evaluating
 the same operator on the solved wavefunctions goes beyond it; see

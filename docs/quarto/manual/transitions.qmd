@@ -171,10 +171,17 @@ $K^{*+} \to K^+\pi^+$, gives exactly zero. See
 mesons with two partial waves, and a calibration of `g` and `h`.
 
 This operator uses the full solved wavefunctions of parent and daughter, with
-all radial nodes and each state's own size. The paper's Table V instead used a
-single oscillator scale $\beta = 0.40$ GeV for every meson.
-[The 1985 paper](@ref "Reproducing Godfrey–Isgur") section explains how that
-table is reproduced separately.
+all radial nodes and each state's own size. The paper's Table V instead gave
+every meson a single oscillator function with $\beta = 0.40$ GeV, which makes
+each amplitude a closed-form expression. Those functions are the limit of
+GIModel's oscillator solver with one basis function at fixed $\beta$
+(`central_spectrum` with
+`OscillatorSolver(nbasis = 1, beta_grid = [0.40], converge = false)`), and
+with such states this operator reproduces the closed forms. The analytic
+model itself, with the further simplifications behind the paper's numbers,
+belongs to the paper comparison;
+[the 1985 paper](@ref "Reproducing Godfrey–Isgur") section explains how that
+table is reproduced.
 
 ## Leptonic decays
 

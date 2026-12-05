@@ -34,27 +34,6 @@ const ELECTROMAGNETIC_DEFAULTS = (
 )
 
 """
-Calibration defaults for the frozen Table IV/V model (amplitudes in MeV^1/2).
-
-## Example
-
-```julia
-using GIModel, GIModel.QuarkModelTransitions
-import GIModel.QuarkModelTransitions as QMT
-@assert QMT.STRONG_DECAY_DEFAULTS.beta_GeV == 0.4
-```
-
-## Related
-
-- `TableVReference` — evaluate a frozen paper row.
-"""
-const STRONG_DECAY_DEFAULTS = (
-    rho_amplitude = 12.4,
-    B_amplitude = -11.0,
-    beta_GeV = 0.40,
-)
-
-"""
 Number of MeV in one GeV; used by the generic width interface.
 
 ## Example

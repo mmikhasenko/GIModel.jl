@@ -32,7 +32,7 @@ end
     @test reduced_decay_amplitude(model, :A_c, 3.0) == model.A
 
     # Use the same constituent masses as the spectrum calculation.
-    _, mq_charm = load_parameters_and_quark_masses(joinpath(root, "data", "parameters.provisional.toml"))
+    _, mq_charm = load_parameters_and_quark_masses(model_parameters_path())
     m_c, m_d = mq_charm["c"], mq_charm["d"]
     r = m_c / (m_c + m_d)
 

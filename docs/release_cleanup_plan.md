@@ -77,11 +77,11 @@ Done when the user can find one current API path, one release plan and clear ver
 
 ## T1 — QuarkModelTransitions numerical-input cleanup (main work)
 
-- [ ] Inventory every numerical physics input in `observable_inputs.jl`, `annihilation_widths.jl`, `mock_meson_overlaps.jl`, `radiative_decays.jl`, `strong_decays.jl`, `pseudoscalar_emission.jl` and flavor-state conventions. Classify each as universal constant/unit convention, phenomenological input, calibration datum, exact algebra, derived quantity or numerical control.
+- [ ] Inventory every numerical physics input in `observable_inputs.jl`, `annihilation_widths.jl`, `mock_meson_overlaps.jl`, `radiative_decays.jl`, `pseudoscalar_emission.jl` and flavor-state conventions. Classify each as universal constant/unit convention, phenomenological input, calibration datum, exact algebra, derived quantity or numerical control.
 - [ ] For each empirical/default input record symbol, value, units, owner, source/equation, precision, calibration channel (if any), consumers and override path. Use the current rate ledger as evidence, not a second set of constants.
 - [ ] Consolidate alphaEM, GF, hbar-c and the nuclear-magneton mass convention in one authoritative transition location with provenance. Decide the precision policy explicitly; do not silently modernize values and call the resulting shifts cleanup.
 - [ ] Make the 0.7/0.5 electromagnetic exponents, 0.2 charge-radius exponent and 0.40 GeV recoil scale propagate explicitly through the public observable APIs. Check higher-level wrappers: an overridable low-level kernel is insufficient if its public wrapper silently restores defaults. Keep variational HO beta distinct from phenomenological recoil beta.
-- [ ] Separate the generic strong-decay operator/model parameters from the paper's calibration anchors (+12.4, −11.0) and `LeadingS0` prescription. Put reference calibration values/provenance in GIPaper, with an explicit compatibility decision for the frozen backend; avoid duplicated defaults in both packages.
+- [x] Separate the generic strong-decay operator/model parameters from the paper's calibration anchors (+12.4, −11.0) and `LeadingS0` prescription. Put reference calibration values/provenance in GIPaper, with an explicit compatibility decision for the frozen backend; avoid duplicated defaults in both packages. Done for v0.5.0: the whole analytic Table IV/V model, with its anchors and conventions, moved to `GIPaper/src/sho_strong_decays.jl`; QuarkModelTransitions keeps only the native operator, and a GIPaper test checks that the two agree in the single-oscillator limit.
 - [ ] Keep native g/h and constituent routing explicit. Classify fixed eta/eta-prime flavor assumptions and phase conventions; do not replace documented algebra with per-channel numerical corrections.
 - [ ] Inventory numerical cutoffs/tolerances separately. Remove stale controls only after proving they are unused; do not merge distinct integrations just because their default sample counts happen to match.
 
@@ -90,7 +90,7 @@ Done when every observable's numerical leaves have one owner and can be recovere
 ## T2 — transition public API and documentation
 
 - [ ] Reconcile README, phase documents and current native implementation with the agent developing it. The public native method and general orbital work have progressed beyond the original audit; identify actual remaining coverage gates from current tests.
-- [ ] Remove only superseded development checkpoints that add no unique validation evidence. Keep frozen Table V reproduction visibly distinct from native solved-wave predictions.
+- [ ] Remove only superseded development checkpoints that add no unique validation evidence. Keep frozen Table V reproduction visibly distinct from native solved-wave predictions (done for v0.5.0: the Table V model is in GIPaper and no longer shares the transition API).
 - [ ] Provide runnable examples for the supported operator routes, with units, normalization, emitted-field role, closed channels and mass-source choices explicit.
 - [ ] Extend boundary checks to the intended public GIModel wave API; verify that no paper-row imports or resonance-label corrections enter generic operator code.
 

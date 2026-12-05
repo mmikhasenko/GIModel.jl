@@ -150,10 +150,9 @@ A leptonic current requires an explicit physical final channel to obtain a width
 Gluonic rates currently require a single flavor-diagonal component.
 Axial tau widths remain available through the scalar `axial_tau_width` in GeV.
 
-For reference reproduction, qualified `QMT.TableVReference` remains a compatibility
-operator accepting `ReferenceState`/`TwoMesonChannel` inputs and returning a
-`TransitionAmplitude`; it is separate from the native operators above. Here
-`QMT` abbreviates `QuarkModelTransitions`.
+Every operator evaluates the supplied wavefunctions; there is no second,
+wave-free route. The paper's analytic single-oscillator strong-decay model
+(Tables IV–V) is a separate model in GIPaper, described below.
 
 ### Leptonic decay from a calculated state
 
@@ -215,8 +214,8 @@ The two-photon example includes the integrated phase space in its amplitude.
 That is not universal: leptonic and M1/strong-emission widths have additional
 mass or momentum factors. Do not treat every squared amplitude correction as
 a full width correction. Gluonic factors already multiply the width directly.
-Emission comparisons reevaluate momentum-dependent kernels. A zero reference
-amplitude, or closed reference emission channel, has no multiplicative ratio.
+Emission comparisons reevaluate momentum-dependent kernels. A zero amplitude at
+the input masses, or a channel closed there, has no multiplicative ratio.
 
 The radiative primitives remain available as internal helpers for inspecting
 individual overlap kernels. The photon example above uses the primary API.
@@ -241,11 +240,6 @@ continuum-induced mixing/coupled-channel pole dressing. In particular,
 `PseudoscalarEmission` is an elementary one-pseudoscalar emission operator,
 not a `3P0` pair-creation model.
 
-The submodule also contains the frozen Godfrey--Isgur Table IV/V reproduction
-backend. Its `StrongDecayModel`, `DecayChannel`, and scalar factorization
-helpers are compatibility/research-audit concepts, not a second recommended
-user workflow.
-
 `PseudoscalarEmission(g,h,masses)` evaluates GI Eq. (19) end to end. It derives
 sparse flavor and spin contractions, recouples the spectroscopic states,
 evaluates one general `L_i,m_i -> L_f,m_f` kernel on analytic SHO or native
@@ -259,9 +253,34 @@ until the caller resolves its physical `u ubar`/`d dbar` isospin combination.
 `TwoMesonChannel` is ordered. For `PseudoscalarEmission`, construct it as
 `TwoMesonChannel(surviving, emitted)`; the second state must be `J^P=0^-`.
 For two pseudoscalars, reverse the arguments to select the other GI Fig.-14
-assignment. The API never silently sums both descriptions. The frozen Table
-IV/V backend remains a reference calculation and is never selected by
-`PseudoscalarEmission`.
+assignment. The API never silently sums both descriptions.
+
+### The paper's single-oscillator limit
+
+GI 1985 evaluated this operator analytically for its strong-decay tables: every
+meson is one harmonic-oscillator function with a common `beta = 0.40 GeV`, so
+each amplitude becomes a polynomial in `q/beta` times a Gaussian, with
+`A = (g + h/4) beta` and `S0 = 3 h beta`. The same waves come from GIModel with
+a one-function oscillator basis at fixed `beta`:
+
+```julia
+using GIModel, GIModel.QuarkModelTransitions
+params, masses = load_parameters_and_quark_masses(default_parameters_path())
+solver = OscillatorSolver(nbasis=1, beta_grid=[0.40], converge=false, nlevels_per_channel=1)
+level = BasisState(1, "S", 3, 1)
+spectrum = central_spectrum(params, Meson(masses, :u, :d); levels=[level], solver)
+wave = only(physical_state(spectrum, level).components).wave
+@assert wave.beta == 0.40 && wave.coefficients == [1.0]
+```
+
+Only ground states (`n = 1`) come out as single oscillator functions this way;
+for `n > 1` the central Hamiltonian mixes the basis functions. Masses are the
+first-order single-oscillator values, so rebuild each state with
+`PhysicalState(label, mass, components)` to evaluate at another mass.
+With such states `PseudoscalarEmission` reproduces the exact Table IV closed
+forms. The analytic model itself, together with the paper's further
+simplifications for its numeric column (`LeadingS0`, `A' = A'' = A0 = A`), is
+in GIPaper (`GIPaper/src/sho_strong_decays.jl`); its tests check this agreement.
 
 ## Radiative and annihilation observables
 
@@ -272,7 +291,7 @@ operator overlaps, and charge radii. Existing callers now add
 Generic radial/momentum transforms and overlaps, physical-state composition,
 and annihilation mixing of the mass spectrum remain in GIModel.
 
-`ELECTROMAGNETIC_DEFAULTS` and `STRONG_DECAY_DEFAULTS` expose the additional
+`ELECTROMAGNETIC_DEFAULTS` exposes the additional electromagnetic
 phenomenological inputs. They are separate from spectrum parameters and from
 numerical controls. GIPaper owns the table-specific reference data.
 
@@ -284,14 +303,14 @@ The 21 supported names cover states and final channels, concrete operators,
 `charge_radius_squared`. All are exported.
 
 Constants, individual kernels, amplitude containers, normalization tags,
-abstract operators, and reference-table helpers are internal. Qualified access
-and explicit imports do not imply a supported API. Reference audits retain
+abstract operators, and the `SpinParityState` label used for angular bookkeeping
+are internal. Qualified access and explicit imports do not imply a supported API. Reference audits retain
 explicit imports of the internal kernels they need.
 
 `matrix_element` evaluates on-shell transitions without a momentum override.
 Use `mass_correction_factor(...; target_momentum=...)` for momentum corrections;
-strong emission also requires `partial_wave`. A ratio is undefined for a closed
-or zero reference amplitude.
+strong emission also requires `partial_wave`. A ratio is undefined when the
+amplitude at the input masses is zero or the channel is closed there.
 
 The [transitions guide](https://mmikhasenko.github.io/GIModel.jl/dev/manual/transitions)
 and the [API reference](https://mmikhasenko.github.io/GIModel.jl/dev/api/transitions)
@@ -299,7 +318,7 @@ cover every supported name. `scripts/audit_documentation.jl` executes all
 docstring and README examples and checks help links; it runs with the tests.
 Use `?matrix_element` and `?decay_width` as the navigation entry points.
 
-`decay_width` returns **MeV** for transition and reference amplitudes. Specialized
+`decay_width` returns **MeV** for every transition amplitude. Specialized
 gluonic, leptonic, and `m1_radiative_width` functions return **GeV**;
 `two_photon_amplitude` is in **GeV^(1/2)**. Charge radii are in **GeV^-2**;
 use `QuarkModelTransitions.HBARC_FM2` to convert to fm².

@@ -32,7 +32,7 @@ printed output, or compatibility with older calling conventions.
 | Annihilation | Eq. (17) gluonic prefactors, electromagnetic charge coefficients, coherent sums, physical width conversions |
 | Mass corrections | Analytic mass/momentum powers and recomputation at changed external masses with fixed waves |
 | Wave integration | Sampled-mesh versus analytic oscillator integrals, independently solved HO/FD waves, mesh refinement |
-| Reference formulas | Table-IV/V reduced amplitudes and selected Table-VII observable benchmarks |
+| Reference formulas | Single-oscillator Table-V coefficient (h → ηη) and selected Table-VII observable benchmarks |
 
 Use exact comparisons for exact selection-rule zeros. Algebraic identities use
 floating-point tolerances; analytic integral comparisons specify tolerances near
