@@ -1,13 +1,28 @@
 # =============================================================================
-# Strong decays  M* -> M + P   (Sec. IV, Tables IV-V, Appendices B-C)
+# Analytic SHO strong-decay model of GI 1985 (Sec. IV, Tables IV-V, App. B-C)
 # =============================================================================
+#
+# This file is a model of its own, not a GIModel transition operator. It
+# evaluates the closed-form amplitudes that follow from the Eq. (19) emission
+# operator when every meson is a single harmonic-oscillator function with one
+# common beta (the SU(6) single-oscillator approximation). It takes no
+# wavefunction, no spectrum and no GIModel state: inputs are the paper's
+# coefficients, a fitted (A, S0) pair, beta and the decay momentum.
+#
+# The general route, evaluating Eq. (19) between solved GIModel states, is
+# `GIModel.QuarkModelTransitions.PseudoscalarEmission`. In the single-oscillator
+# limit (`central_spectrum` with `OscillatorSolver(nbasis = 1,
+# beta_grid = [beta], converge = false)`) it reproduces the exact closed forms of
+# this file (`TableIVPolynomial`); the GIPaper tests check that agreement.
+# Two further simplifications used for the paper's numeric column exist only
+# here: `LeadingS0` and the A' ~ A'' ~ A0 ~ A convention.
 #
 # PROVENANCE LEGEND
 #   [PAPER]   transcribed / coded directly from Godfrey-Isgur 1985. NOT derived
 #             here: per-row flavor-spin coefficients (App. B), the Table IV class
 #             algebra and its k-values, the form-factor shape, beta, and the two
 #             numeric fit targets.
-#   [DERIVED] computed analytically in this module: the two-body breakup momentum
+#   [DERIVED] computed analytically in this file: the two-body breakup momentum
 #             (Kallen), the harmonic-oscillator momentum-space spatial overlap,
 #             and the numeric solve that turns the two fit rows into (A, S0).
 #
@@ -24,9 +39,9 @@
 #            here from two rows.
 #   * spatial_overlap : the single-beta SHO momentum overlap.        [DERIVED]
 #
-# The result is in MeV^(1/2); the partial width is its square (`decay_width`).
+# The result is in MeV^(1/2); the partial width in MeV is its square.
 # `StrongDecayAmplitude` returns all three factors so a computed number is
-# self-documenting. The documentation page "Equations to code" maps each factor to the paper.
+# self-documenting.
 #
 # STRUCTURE-DEPENDENT CONVENTION (TableIVPolynomial vs LeadingS0)
 #   Table IV writes the structure-dependent classes as S0 - k A qbar^2 with
@@ -36,17 +51,28 @@
 #   reproduces both the reported S0 ~ 3.27 fit and the tabulated D/P numbers to
 #   ~1%. `TableIVPolynomial()` is the default (faithful to the printed formula);
 #   the reproduction harness uses `LeadingS0()`.
-#
-# Qualified reference API (public in QuarkModelTransitions.jl):
-#   StrongDecayModel, decay_momentum, reduced_decay_amplitude, spatial_overlap,
-#   strong_decay_amplitude, calibrate_strong_decay_model,
-#   DecayChannel, StrongDecayAmplitude, decay_amplitude, reduced_matrix_element,
-#   decay_width, MesonMasses, mass
+
+"""
+Calibration defaults of the analytic Table IV/V model: the two fitted paper
+amplitudes (MeV^1/2) and the common oscillator scale (GeV).
+
+## Example
+
+```julia
+using GIPaper
+@assert GIPaper.STRONG_DECAY_DEFAULTS.beta_GeV == 0.4
+```
+"""
+const STRONG_DECAY_DEFAULTS = (
+    rho_amplitude = 12.4,
+    B_amplitude = -11.0,
+    beta_GeV = 0.40,
+)
 
 """
     StrongDecayModel(A, S0, beta_GeV)
 
-Two-parameter Table IV/V decay model: `A` is the structure-independent reduced
+Two-parameter analytic Table IV/V decay model: `A` is the structure-independent reduced
 amplitude (fit to `rho -> pi pi`), `S0 = 3 h beta` the structure-dependent
 strength (fit to `B -> [omega pi]_S`), with oscillator scale `beta` (0.40 GeV
 in the paper).
@@ -54,18 +80,15 @@ in the paper).
 ## Example
 
 ```julia
-using GIModel, GIModel.QuarkModelTransitions
-import GIModel.QuarkModelTransitions as QMT
-model = QMT.StrongDecayModel(1.0, 3.27, 0.4)
-channel = QMT.DecayChannel("rho", "pi+", "pi-", sqrt(4/3), :A, 1)
+using GIPaper
+model = StrongDecayModel(1.0, 3.27, 0.4)
 @assert model.beta_GeV == 0.4
 ```
 
 ## Related
 
-- `TableVReference` — evaluate a frozen paper row.
-- `calibrate_strong_decay_model` — fit the two reference strengths.
-- `decay_amplitude` — evaluate a reference row.
+- `calibrate_strong_decay_model` — fit `A` and `S0` to the two reference rows.
+- `decay_amplitude` — evaluate one Table V row.
 """
 struct StrongDecayModel
     A::Float64
@@ -82,16 +105,14 @@ Use the full polynomial printed in Table IV.
 ## Example
 
 ```julia
-using GIModel, GIModel.QuarkModelTransitions
-import GIModel.QuarkModelTransitions as QMT
-model = QMT.StrongDecayModel(1.0, 3.27, 0.4)
-channel = QMT.DecayChannel("rho", "pi+", "pi-", sqrt(4/3), :A, 1)
-@assert QMT.reduced_decay_amplitude(model, :S, 1.0; convention=QMT.TableIVPolynomial()) ≈ 2.77
+using GIPaper
+model = StrongDecayModel(1.0, 3.27, 0.4)
+@assert reduced_decay_amplitude(model, :S, 1.0; convention=TableIVPolynomial()) ≈ 2.77
 ```
 
 ## Related
 
-- `TableVReference` — evaluate a frozen paper row.
+- `decay_amplitude` — evaluate one Table V row.
 """
 struct TableIVPolynomial <: ReducedAmplitudeConvention end
 
@@ -101,16 +122,14 @@ Use only the leading `S0` term employed for the paper's numeric column.
 ## Example
 
 ```julia
-using GIModel, GIModel.QuarkModelTransitions
-import GIModel.QuarkModelTransitions as QMT
-model = QMT.StrongDecayModel(1.0, 3.27, 0.4)
-channel = QMT.DecayChannel("rho", "pi+", "pi-", sqrt(4/3), :A, 1)
-@assert QMT.reduced_decay_amplitude(model, :S, 1.0; convention=QMT.LeadingS0()) == model.S0
+using GIPaper
+model = StrongDecayModel(1.0, 3.27, 0.4)
+@assert reduced_decay_amplitude(model, :S, 1.0; convention=LeadingS0()) == model.S0
 ```
 
 ## Related
 
-- `TableVReference` — evaluate a frozen paper row.
+- `decay_amplitude` — evaluate one Table V row.
 """
 struct LeadingS0 <: ReducedAmplitudeConvention end
 
@@ -123,15 +142,14 @@ threshold. Pure Kallen two-body momentum, no paper input.
 ## Example
 
 ```julia
-using GIModel, GIModel.QuarkModelTransitions
-import GIModel.QuarkModelTransitions as QMT
-@assert QMT.decay_momentum(0.77, 0.14, 0.14) > 0
-@assert QMT.decay_momentum(0.2, 0.14, 0.14) == 0
+using GIPaper
+@assert decay_momentum(0.77, 0.14, 0.14) > 0
+@assert decay_momentum(0.2, 0.14, 0.14) == 0
 ```
 
 ## Related
 
-- `TableVReference` — evaluate a frozen paper row.
+- `decay_amplitude` — evaluate one Table V row.
 """
 function decay_momentum(M::Real, m1::Real, m2::Real)
     M <= m1 + m2 && return 0.0
@@ -167,16 +185,14 @@ factor. Both therefore take `k = heavy_fraction`, which defaults to `0.5`.
 ## Example
 
 ```julia
-using GIModel, GIModel.QuarkModelTransitions
-import GIModel.QuarkModelTransitions as QMT
-model = QMT.StrongDecayModel(1.0, 3.27, 0.4)
-channel = QMT.DecayChannel("rho", "pi+", "pi-", sqrt(4/3), :A, 1)
-@assert QMT.reduced_decay_amplitude(model, :A, 0.9) == model.A
+using GIPaper
+model = StrongDecayModel(1.0, 3.27, 0.4)
+@assert reduced_decay_amplitude(model, :A, 0.9) == model.A
 ```
 
 ## Related
 
-- `TableVReference` — evaluate a frozen paper row.
+- `decay_amplitude` — evaluate one Table V row.
 """
 function reduced_decay_amplitude(
     model::StrongDecayModel, class::Symbol, qbar::Real;
@@ -234,14 +250,13 @@ additionally carry the unequal-mass recoil multiplier
 ## Example
 
 ```julia
-using GIModel, GIModel.QuarkModelTransitions
-import GIModel.QuarkModelTransitions as QMT
-@assert QMT.spatial_overlap(0.36, 1, 0.4) > 0
+using GIPaper
+@assert spatial_overlap(0.36, 1, 0.4) > 0
 ```
 
 ## Related
 
-- `TableVReference` — evaluate a frozen paper row.
+- `decay_amplitude` — evaluate one Table V row.
 """
 function spatial_overlap(
     q_GeV::Real, L::Integer, beta_GeV::Real;
@@ -255,19 +270,17 @@ function spatial_overlap(
     return qbar^L * sqrt(1000q_GeV / (2π)) * form_factor * recoil_mult
 end
 
-# Back-compat private aliases (used by the scalar amplitude functions below).
-_suppressed_factor(q_GeV::Real, beta_GeV::Real) = spatial_overlap(q_GeV, 0, beta_GeV)
-
 """
     strong_decay_amplitude(model, coefficient, class, qbar_power, q_GeV;
                            heavy_fraction=0.5, recoil=false,
                            beta_c_GeV=model.beta_GeV,
                            convention=TableIVPolynomial())
 
-Scalar (compat) Table V amplitude in `MeV^(1/2)`: `coefficient` is the signed
+Scalar Table V amplitude in `MeV^(1/2)`: `coefficient` is the signed
 flavor/spin factor, `class` the reduced-amplitude class, `qbar_power` the
-explicit `qbar^L` power, `q_GeV` the breakup momentum. Prefer the row-oriented
-`decay_amplitude` for new code; this returns only the product.
+explicit `qbar^L` power, `q_GeV` the breakup momentum. It returns only the
+product; the row-oriented `decay_amplitude` keeps the three factors. This form
+also accepts a separate charm oscillator scale `beta_c_GeV`.
 
 `heavy_fraction` is `r = m_Q/(m_Q + m_q)`; the default `0.5` is the equal-mass
 (light) case. Charmed rows pass `r = m_c/(m_c+m_d)` and, on the A_c P-waves,
@@ -277,16 +290,14 @@ separate charm entry point — the mass ratio is the only difference.
 ## Example
 
 ```julia
-using GIModel, GIModel.QuarkModelTransitions
-import GIModel.QuarkModelTransitions as QMT
-model = QMT.StrongDecayModel(1.0, 3.27, 0.4)
-channel = QMT.DecayChannel("rho", "pi+", "pi-", sqrt(4/3), :A, 1)
-@assert QMT.strong_decay_amplitude(model, sqrt(4/3), :A, 1, 0.36) > 0
+using GIPaper
+model = StrongDecayModel(1.0, 3.27, 0.4)
+@assert strong_decay_amplitude(model, sqrt(4/3), :A, 1, 0.36) > 0
 ```
 
 ## Related
 
-- `TableVReference` — evaluate a frozen paper row.
+- `decay_amplitude` — evaluate one Table V row.
 """
 function strong_decay_amplitude(
     model::StrongDecayModel,
@@ -323,15 +334,14 @@ given the breakup momenta of the two fit decays. `A` is convention-independent.
 ## Example
 
 ```julia
-using GIModel, GIModel.QuarkModelTransitions
-import GIModel.QuarkModelTransitions as QMT
-model = QMT.calibrate_strong_decay_model(0.36, 0.35; convention=QMT.LeadingS0())
+using GIPaper
+model = calibrate_strong_decay_model(0.36, 0.35; convention=LeadingS0())
 @assert model.A > 0
 ```
 
 ## Related
 
-- `TableVReference` — evaluate a frozen paper row.
+- `decay_amplitude` — evaluate one Table V row.
 """
 function calibrate_strong_decay_model(
     rho_q_GeV::Real,
@@ -343,9 +353,9 @@ function calibrate_strong_decay_model(
 )
     qbar_rho = rho_q_GeV / beta_GeV
     A = rho_amplitude /
-        (sqrt(4 / 3) * qbar_rho * _suppressed_factor(rho_q_GeV, beta_GeV))
+        (sqrt(4 / 3) * qbar_rho * spatial_overlap(rho_q_GeV, 0, beta_GeV))
     qbar_B = B_q_GeV / beta_GeV
-    S_at_B = B_amplitude / (-sqrt(2 / 9) * _suppressed_factor(B_q_GeV, beta_GeV))
+    S_at_B = B_amplitude / (-sqrt(2 / 9) * spatial_overlap(B_q_GeV, 0, beta_GeV))
     S0 = _calibrated_S0(convention, S_at_B, A, qbar_B)
     return StrongDecayModel(A, S0, beta_GeV)
 end
@@ -361,11 +371,10 @@ _calibrated_S0(::TableIVPolynomial, S_at_B, A, qbar_B) = S_at_B + 0.5 * A * qbar
     DecayChannel(parent, daughter1, daughter2, coefficient, class, qbar_power;
                  label="", section="")
 
-A named strong-decay channel. `parent`/`daughter1`/`daughter2` are meson names
-resolved to masses by a `MesonMasses`; `coefficient` is the signed
-flavor-spin factor `c`, `class` the reduced-amplitude class, and `qbar_power`
-the orbital power `L`. Paper-specific row loaders live in the comparison layer;
-channels can always be constructed directly.
+One Table V row of the analytic model. `parent`/`daughter1`/`daughter2` are
+meson names; `coefficient` is the signed flavor-spin factor `c`, `class` the
+reduced-amplitude class, and `qbar_power` the orbital power `L`. `load_table_v`
+builds channels from the canonical CSV; they can also be constructed directly.
 
 `heavy_fraction` is `r = m_Q/(m_Q + m_q)`, the constituent-mass ratio driving the
 form factor (see `spatial_overlap`). It defaults to `0.5` (equal masses,
@@ -378,16 +387,16 @@ flavor content. The A_c P-wave recoil multiplier is still keyed on `class`.
 ## Example
 
 ```julia
-using GIModel, GIModel.QuarkModelTransitions
-import GIModel.QuarkModelTransitions as QMT
-model = QMT.StrongDecayModel(1.0, 3.27, 0.4)
-channel = QMT.DecayChannel("rho", "pi+", "pi-", sqrt(4/3), :A, 1)
+using GIPaper
+model = StrongDecayModel(1.0, 3.27, 0.4)
+channel = DecayChannel("rho", "pi+", "pi-", sqrt(4/3), :A, 1)
 @assert channel.qbar_power == 1
 ```
 
 ## Related
 
-- `TableVReference` — evaluate a frozen paper row.
+- `decay_amplitude` — evaluate one Table V row.
+- `load_table_v` — build channels from the canonical CSV.
 """
 struct DecayChannel
     parent::String
@@ -440,24 +449,21 @@ The factorized decomposition of a Table V amplitude:
 - `total` — their product in `MeV^(1/2)` (the tabulated amplitude);
 - `q_GeV` — the breakup momentum used.
 
-See `reduced_matrix_element` (`= coefficient*reduced`) and
-[`decay_width`](@ref) (`= total^2`).
+The partial width in MeV is `abs2(total)`.
 
 ## Example
 
 ```julia
-using GIModel, GIModel.QuarkModelTransitions
-import GIModel.QuarkModelTransitions as QMT
-model = QMT.StrongDecayModel(1.0, 3.27, 0.4)
-channel = QMT.DecayChannel("rho", "pi+", "pi-", sqrt(4/3), :A, 1)
-amplitude = QMT.decay_amplitude(model, channel, 0.36)
-@assert amplitude isa QMT.StrongDecayAmplitude
+using GIPaper
+model = StrongDecayModel(1.0, 3.27, 0.4)
+channel = DecayChannel("rho", "pi+", "pi-", sqrt(4/3), :A, 1)
+amplitude = decay_amplitude(model, channel, 0.36)
+@assert amplitude isa StrongDecayAmplitude
 ```
 
 ## Related
 
-- `TableVReference` — evaluate a frozen paper row.
-- `decay_amplitude` — evaluate a reference row.
+- `decay_amplitude` — evaluate one Table V row.
 """
 struct StrongDecayAmplitude
     coefficient::Float64
@@ -468,40 +474,11 @@ struct StrongDecayAmplitude
 end
 
 """
-    reduced_matrix_element(a::StrongDecayAmplitude)
-
-The dimensionless flavor-spin/reduced interaction factor
-`coefficient * reduced`, before the spatial overlap.
-
-## Example
-
-```julia
-using GIModel, GIModel.QuarkModelTransitions
-import GIModel.QuarkModelTransitions as QMT
-model = QMT.StrongDecayModel(1.0, 3.27, 0.4)
-channel = QMT.DecayChannel("rho", "pi+", "pi-", sqrt(4/3), :A, 1)
-amplitude = QMT.decay_amplitude(model, channel, 0.36)
-@assert QMT.reduced_matrix_element(amplitude) ≈ sqrt(4/3)
-```
-
-## Related
-
-- `TableVReference` — evaluate a frozen paper row.
-"""
-reduced_matrix_element(a::StrongDecayAmplitude) = a.coefficient * a.reduced
-
-
-decay_width(a::StrongDecayAmplitude) = a.total^2
-
-"""
     decay_amplitude(model, ch::DecayChannel, q_GeV::Real;
                     convention=LeadingS0())
-    decay_amplitude(model, ch::DecayChannel, masses::MesonMasses;
-                    convention=LeadingS0())
 
-Row-oriented Table V amplitude, returning the full `StrongDecayAmplitude`
-decomposition. With a `MesonMasses` the breakup momentum is resolved internally
-from the channel's parent/daughter names, so nothing is passed positionally.
+Row-oriented Table V amplitude at breakup momentum `q_GeV` (see
+`decay_momentum`), returning the full `StrongDecayAmplitude` decomposition.
 Charmed rows (`:A_c`/`:S_c`) automatically use the footnote-d form factor and
 (for A_c P-waves) the recoil multiplier. Defaults to `LeadingS0()` (the
 paper's numeric column); pass `convention=TableIVPolynomial()` for the printed
@@ -510,19 +487,18 @@ Table IV formula.
 ## Example
 
 ```julia
-using GIModel, GIModel.QuarkModelTransitions
-import GIModel.QuarkModelTransitions as QMT
-model = QMT.StrongDecayModel(1.0, 3.27, 0.4)
-channel = QMT.DecayChannel("rho", "pi+", "pi-", sqrt(4/3), :A, 1)
-amplitude = QMT.decay_amplitude(model, channel, 0.36)
-@assert decay_width(amplitude) ≈ abs2(amplitude.total)
+using GIPaper
+model = StrongDecayModel(1.0, 3.27, 0.4)
+channel = DecayChannel("rho", "pi+", "pi-", sqrt(4/3), :A, 1)
+amplitude = decay_amplitude(model, channel, 0.36)
+@assert amplitude.total ≈ amplitude.coefficient * amplitude.reduced * amplitude.spatial_overlap
 ```
 
 ## Related
 
-- `TableVReference` — evaluate a frozen paper row.
-- [`decay_width`](@ref) — convert a transition result to MeV.
-- `DecayChannel` — one explicitly supplied reference row.
+- `DecayChannel` — one Table V row.
+- `calibrate_strong_decay_model` — fit `A` and `S0`.
+- `decay_momentum` — two-body breakup momentum in GeV.
 """
 function decay_amplitude(
     model::StrongDecayModel, ch::DecayChannel, q_GeV::Real;
@@ -537,197 +513,6 @@ function decay_amplitude(
     return StrongDecayAmplitude(ch.coefficient, reduced, overlap, total, Float64(q_GeV))
 end
 
-"""
-    TableVReference(model, channel, partial_wave; convention=LeadingS0())
-
-Frozen Table IV/V reference backend for the typed transition API. The explicit
-`partial_wave` records information already selected by the paper row; it is not
-used by solver-native operators, which derive all allowed waves together.
-
-## Example
-
-```julia
-using GIModel, GIModel.QuarkModelTransitions
-import GIModel.QuarkModelTransitions as QMT
-model = QMT.StrongDecayModel(1.0, 3.27, 0.4)
-channel = QMT.DecayChannel("rho", "pi+", "pi-", sqrt(4/3), :A, 1)
-initial = QMT.ReferenceState("rho", 0.77; J=1, parity=-1)
-final = TwoMesonChannel(QMT.ReferenceState("pi+", 0.14; J=0, parity=-1), QMT.ReferenceState("pi-", 0.14; J=0, parity=-1))
-operator = QMT.TableVReference(model, channel, PartialWave(1, 0))
-amplitude = matrix_element(final, operator, initial)
-@assert decay_width(amplitude) > 0
-```
-
-## Related
-
-- `DecayChannel` — one explicitly supplied reference row.
-- `GITableVNormalization` — squared reference amplitude convention.
-- `LeadingS0` — leading constant convention.
-- `MesonMasses` — reference meson mass lookup.
-- `ReferenceState` — wave-free paper-reference state.
-- `STRONG_DECAY_DEFAULTS` — reference calibration inputs.
-- `StrongDecayAmplitude` — reference-row factorization.
-- `StrongDecayModel` — frozen Table IV/V parameters.
-- `TableIVPolynomial` — full printed polynomial convention.
-- `calibrate_strong_decay_model` — fit the two reference strengths.
-- `decay_amplitude` — evaluate a reference row.
-- `decay_momentum` — two-body breakup momentum in GeV.
-- [`matrix_element`](@ref) — evaluate an operator between states.
-- `meson_mass` — retrieve a reference mass in GeV.
-- `reduced_decay_amplitude` — Table IV reduced factor.
-- `reduced_matrix_element` — inspect the nonspatial reference factor.
-- `spatial_overlap` — reference SHO overlap factor.
-- `strong_decay_amplitude` — scalar reference-row compatibility helper.
-"""
-struct TableVReference{C<:ReducedAmplitudeConvention} <: StrongDecayOperator
-    model::StrongDecayModel
-    channel::DecayChannel
-    partial_wave::PartialWave
-    convention::C
-end
-
-function TableVReference(
-    model::StrongDecayModel,
-    channel::DecayChannel,
-    partial_wave::PartialWave;
-    convention::ReducedAmplitudeConvention = LeadingS0(),
-)
-    partial_wave.relative_L == channel.qbar_power || throw(ArgumentError(
-        "legacy partial-wave L=$(partial_wave.relative_L) disagrees with " *
-        "DecayChannel qbar_power=$(channel.qbar_power)",
-    ))
-    return TableVReference{typeof(convention)}(model, channel, partial_wave, convention)
-end
-
-function _validate_transition(
-    final::TwoMesonChannel,
-    operator::TableVReference,
-    initial::TransitionState,
-)
-    initial.label == operator.channel.parent || throw(ArgumentError(
-        "reference parent `$(initial.label)` does not match row parent " *
-        "`$(operator.channel.parent)`",
-    ))
-    actual = sort([final.first.label, final.second.label])
-    expected = sort([operator.channel.daughter1, operator.channel.daughter2])
-    actual == expected || throw(ArgumentError(
-        "reference daughters $(join(actual, ", ")) do not match row daughters " *
-        "$(join(expected, ", "))",
-    ))
-    return nothing
-end
-
-function matrix_element(
-    final::TwoMesonChannel,
-    operator::TableVReference,
-    initial::TransitionState,
-)
-    _validate_transition(final, operator, initial)
-    q = _on_shell_momentum(final, initial)
-    q isa Real || throw(ArgumentError(
-        "TableVReference has no complex-momentum continuation; use a native operator",
-    ))
-    q > 0 || throw(ArgumentError(
-        "TableVReference requires positive real momentum; zero is reserved for closed widths",
-    ))
-    legacy = decay_amplitude(operator.model, operator.channel, q;
-        convention = operator.convention)
-    term = TransitionTerm(
-        "Table V row",
-        legacy.coefficient,
-        legacy.reduced,
-        legacy.spatial_overlap,
-        legacy.total,
-        (source = :paper, section = operator.channel.section),
-    )
-    partial_wave_amplitudes = (operator.partial_wave => legacy.total,)
-    provenance = (
-        backend = :table_v_reference,
-        convention = nameof(typeof(operator.convention)),
-        helicity_available = false,
-        row_label = operator.channel.label,
-    )
-    return TransitionAmplitude(
-        operator,
-        initial,
-        final,
-        q,
-        GITableVNormalization(),
-        (),
-        partial_wave_amplitudes,
-        (term,),
-        provenance,
-    )
-end
-
-partial_width(::GITableVNormalization, amplitude::TransitionAmplitude) =
-    sum(abs2(last(item)) for item in amplitude.partial_wave_amplitudes)
-
-# =============================================================================
-# MesonMasses: name -> mass resolver
-# =============================================================================
-
-"""
-    MesonMasses(lookup::Dict{String,Float64})
-
-A simple meson-name -> mass (GeV) resolver shared by every `DecayChannel`. Built
-by the reproduction harness from experimental values and/or model-predicted
-masses (`compute_spectrum`). Access with `meson_mass` or indexing.
-
-## Example
-
-```julia
-using GIModel, GIModel.QuarkModelTransitions
-import GIModel.QuarkModelTransitions as QMT
-masses = QMT.MesonMasses(Dict("rho" => 0.77, "pi" => 0.14))
-@assert masses["rho"] == 0.77
-```
-
-## Related
-
-- `TableVReference` — evaluate a frozen paper row.
-"""
-struct MesonMasses
-    lookup::Dict{String,Float64}
-end
-MesonMasses() = MesonMasses(Dict{String,Float64}())
-
-"""
-    meson_mass(m::MesonMasses, name) -> Float64
-
-Mass (GeV) of a meson by name; throws with a clear message if the name is not
-registered.
-
-## Example
-
-```julia
-using GIModel, GIModel.QuarkModelTransitions
-import GIModel.QuarkModelTransitions as QMT
-masses = QMT.MesonMasses(Dict("rho" => 0.77))
-@assert QMT.meson_mass(masses, "rho") == 0.77
-```
-
-## Related
-
-- `TableVReference` — evaluate a frozen paper row.
-"""
-function meson_mass(m::MesonMasses, name::AbstractString)
-    haskey(m.lookup, name) || throw(KeyError("no mass registered for meson `$name`"))
-    return m.lookup[name]
-end
-Base.getindex(m::MesonMasses, name::AbstractString) = meson_mass(m, name)
-Base.setindex!(m::MesonMasses, v::Real, name::AbstractString) = (m.lookup[name] = Float64(v))
-Base.haskey(m::MesonMasses, name::AbstractString) = haskey(m.lookup, name)
-
-function decay_amplitude(
-    model::StrongDecayModel, ch::DecayChannel, masses::MesonMasses;
-    convention::ReducedAmplitudeConvention = LeadingS0(),
-)
-    q = decay_momentum(meson_mass(masses, ch.parent),
-        meson_mass(masses, ch.daughter1), meson_mass(masses, ch.daughter2))
-    return decay_amplitude(model, ch, q; convention)
-end
-
 # --- Display -----------------------------------------------------------------
 # The point of `StrongDecayAmplitude` is that the three factors stay separate;
 # print them that way, with the product shown as the product it is.
@@ -739,7 +524,7 @@ function Base.show(io::IO, ::MIME"text/plain", a::StrongDecayAmplitude)
     println(io, "  spatial_overlap  ", @sprintf("%10.4f", a.spatial_overlap), "   [DERIVED] SHO integral")
     println(io, "  " * "-"^58)
     println(io, "  total            ", @sprintf("%10.4f", a.total), "   MeV^(1/2)  = the product")
-    print(io, "  width            ", @sprintf("%10.4f", decay_width(a)), "   MeV       = total^2")
+    print(io, "  width            ", @sprintf("%10.4f", abs2(a.total)), "   MeV       = total^2")
     return nothing
 end
 

@@ -19,7 +19,13 @@ flowchart LR
   imports its parent with `using ..GIModel`.
 - **GIPaper** (`GIPaper/`) is a separate package that depends on GIModel. It
   owns reference data, row-to-meson mapping, table-specific prescriptions and
-  reports.
+  reports. It also holds the paper's analytic single-oscillator strong-decay
+  model (`GIPaper/src/sho_strong_decays.jl`), which takes no wavefunctions.
+
+Every QuarkModelTransitions operator evaluates the wavefunctions of the states
+it is given. Closed-form approximations that replace those wavefunctions, such
+as the paper's Table IV algebra, are separate models and live in GIPaper; they
+are tested against the operators in the limit where the two must agree.
 
 ## The central contract
 

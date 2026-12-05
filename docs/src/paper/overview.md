@@ -74,7 +74,7 @@ Each row pairs a paper value with the model value and their residual.
 | Figs. 4–9, Table II | meson spectra in all flavor sectors | [`compute_spectrum`](@ref) | [scorecard](reports/scorecard.md) |
 | Figs. 4, 7, 9 captions | same-``J`` mixing angles | spectroscopic mixing | [mixing angles](reports/mixing_angles.md) |
 | Table III, Fig. 5 | isoscalar annihilation mixing | [`compute_isoscalar_spectrum`](@ref) | [Table III](reports/table_iii_mixing_audit.md) |
-| Tables IV–V | strong decays ``A \to B\pi`` | the paper's single-Gaussian reduction | [Table V](reports/table_v_reproduction.md) |
+| Tables IV–V | strong decays ``A \to B\pi`` | the paper's analytic single-Gaussian model, in GIPaper | [Table V](reports/table_v_reproduction.md) |
 | Table VI | radiative transitions | [`PhotonEmission`](@ref) on solved waves | [Table VI](reports/table_vi_photon_decays.md) |
 | Table VII | ``gg``, ``\gamma\gamma``, ``e^+e^-``, weak decay constants, charge radii | annihilation operators on solved waves | [Table VII](reports/table_vii_annihilation_em.md) |
 

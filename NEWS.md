@@ -19,6 +19,27 @@ prescription, pass `electric_exponent = 0.5` or use v0.4.2.
   describes the light spin-flip widths within 2σ (a₂ → πγ +1.5σ, K₂*⁺ → K⁺γ +0.9σ).
   ([#28](https://github.com/mmikhasenko/GIModel.jl/issues/28))
 
+- **The paper's analytic strong-decay model moved to GIPaper.** The closed-form
+  Table IV/V model (`StrongDecayModel`, `calibrate_strong_decay_model`,
+  `DecayChannel`, `decay_amplitude`, `spatial_overlap`, `reduced_decay_amplitude`,
+  `strong_decay_amplitude`, `decay_momentum`, `TableIVPolynomial`, `LeadingS0`,
+  `STRONG_DECAY_DEFAULTS`) is now in `GIPaper/src/sho_strong_decays.jl` and
+  exported by GIPaper. QuarkModelTransitions keeps one route: an operator applied
+  to the wavefunctions of the supplied states. Its wave-free `ReferenceState`,
+  the `TableVReference` operator, `GITableVNormalization`, `MesonMasses`,
+  `meson_mass` and `reduced_matrix_element` are removed; none were exported.
+  Angular bookkeeping without a solved state uses the internal
+  `SpinParityState(label, J, parity)`. Table V numbers are unchanged
+  (the report is byte-identical).
+- A GIPaper test checks that the analytic model is the single-oscillator limit
+  of `PseudoscalarEmission`: on states from `central_spectrum` with
+  `OscillatorSolver(nbasis = 1, beta_grid = [0.40], converge = false)` and
+  `A = (g + h/4)β`, `S0 = 3hβ`, the native amplitudes of ρ → ππ, b₁ → ωπ,
+  a₁ → ρπ, a₂ → ρπ and f₂ → ππ agree with the `TableIVPolynomial()` closed
+  forms to 1e-9 after the isospin sum. `LeadingS0()` and the shared strength for
+  the `A'`, `A''`, `A0` classes are simplifications of the amplitude algebra
+  and have no wavefunction counterpart.
+
 ### Fixed
 
 - `PhotonEmission` now explains why it rejects a mixed state. A spectrum state

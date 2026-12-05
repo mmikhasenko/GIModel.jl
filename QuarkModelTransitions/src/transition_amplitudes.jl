@@ -269,54 +269,38 @@ physical_state(spec::Spectrum, basis::BasisState) =
     physical_state(spec, spectrum_state(spec, basis))
 
 """
-    ReferenceState(label, mass_GeV; J=nothing, parity=nothing, provenance=...)
+    SpinParityState(label, J, parity)
 
-A mass-and-label external state for a reference backend. It deliberately has no
-radial wave. Supply both `J` and parity (`+1` or `-1`) when angular selection
-rules are required; omit both for legacy rows whose quantum numbers are not yet
-encoded. Solver-native operators must reject this state kind.
+A `J^P` label for angular-momentum bookkeeping: it has no mass and no radial
+wave. `allowed_partial_waves` and `partial_wave_projection` accept it, so
+selection rules and helicity-to-partial-wave maps can be derived before any
+state is solved. Operators reject it; evaluate transitions with
+[`PhysicalState`](@ref)s.
 
 ## Example
 
 ```julia
 using GIModel, GIModel.QuarkModelTransitions
 import GIModel.QuarkModelTransitions as QMT
-initial = QMT.ReferenceState("rho", 0.77; J=1, parity=-1)
-final = TwoMesonChannel(QMT.ReferenceState("pi+", 0.14; J=0, parity=-1), QMT.ReferenceState("pi-", 0.14; J=0, parity=-1))
-@assert initial.mass_GeV == 0.77
+rho = QMT.SpinParityState("rho", 1, -1)
+final = TwoMesonChannel(QMT.SpinParityState("pi+", 0, -1), QMT.SpinParityState("pi-", 0, -1))
+@assert QMT.allowed_partial_waves(final, rho) == [PartialWave(1, 0)]
 ```
 
 ## Related
 
-- `TableVReference` — evaluate a frozen paper row.
+- `allowed_partial_waves` — `(L,S)` allowed by angular momentum and parity.
+- `partial_wave_projection` — helicity-to-partial-wave map.
 """
-struct ReferenceState{P} <: TransitionState
+struct SpinParityState <: TransitionState
     label::String
-    mass_GeV::Float64
-    J::Union{Nothing,Int}
-    parity::Union{Nothing,Int}
-    provenance::P
-end
-
-function ReferenceState(
-    label::AbstractString,
-    mass_GeV::Real;
-    J::Union{Nothing,Integer} = nothing,
-    parity::Union{Nothing,Integer} = nothing,
-    provenance = (source = :reference,),
-)
-    mass = Float64(mass_GeV)
-    isfinite(mass) && mass > 0 || throw(ArgumentError(
-        "reference-state mass must be finite and positive, got $mass_GeV",
-    ))
-    isnothing(J) == isnothing(parity) || throw(ArgumentError(
-        "ReferenceState requires both J and parity, or neither",
-    ))
-    j = isnothing(J) ? nothing : Int(J)
-    p = isnothing(parity) ? nothing : Int(parity)
-    isnothing(j) || j >= 0 || throw(ArgumentError("J must be non-negative"))
-    isnothing(p) || p in (-1, 1) || throw(ArgumentError("parity must be +1 or -1"))
-    return ReferenceState{typeof(provenance)}(String(label), mass, j, p, provenance)
+    J::Int
+    parity::Int
+    function SpinParityState(label::AbstractString, J::Integer, parity::Integer)
+        J >= 0 || throw(ArgumentError("J must be non-negative"))
+        parity in (-1, 1) || throw(ArgumentError("parity must be +1 or -1"))
+        return new(String(label), Int(J), Int(parity))
+    end
 end
 
 _basis_identity(basis::BasisState) = (
@@ -345,8 +329,7 @@ function _state_identity(state::PhysicalState)
     return (state.label, state.mass_GeV, state.J, state.parity, _physical_ray(state))
 end
 
-_state_identity(state::ReferenceState) =
-    (state.label, state.mass_GeV, state.J, state.parity, :reference)
+_state_identity(state::SpinParityState) = (state.label, state.J, state.parity)
 
 _same_external_state(a::TransitionState, b::TransitionState) =
     _state_identity(a) == _state_identity(b)
@@ -462,15 +445,16 @@ end
     allowed_partial_waves(final, initial)
 
 Derive every `(L,S)` allowed by angular momentum, parity, and identical-boson
-exchange symmetry. The external states must carry `J^P` metadata.
+exchange symmetry. The external states must carry `J^P` metadata: resolved
+[`PhysicalState`](@ref)s or bare `SpinParityState` labels.
 
 ## Example
 
 ```julia
 using GIModel, GIModel.QuarkModelTransitions
 import GIModel.QuarkModelTransitions as QMT
-initial = QMT.ReferenceState("rho", 0.77; J=1, parity=-1)
-final = TwoMesonChannel(QMT.ReferenceState("pi+", 0.14; J=0, parity=-1), QMT.ReferenceState("pi-", 0.14; J=0, parity=-1))
+initial = QMT.SpinParityState("rho", 1, -1)
+final = TwoMesonChannel(QMT.SpinParityState("pi+", 0, -1), QMT.SpinParityState("pi-", 0, -1))
 @assert QuarkModelTransitions.allowed_partial_waves(final, initial) == [PartialWave(1, 0)]
 ```
 
@@ -522,8 +506,8 @@ XI. Higher-spin compression remains gated on its own phase audit.
 ```julia
 using GIModel, GIModel.QuarkModelTransitions
 import GIModel.QuarkModelTransitions as QMT
-initial = QMT.ReferenceState("rho", 0.77; J=1, parity=-1)
-final = TwoMesonChannel(QMT.ReferenceState("pi+", 0.14; J=0, parity=-1), QMT.ReferenceState("pi-", 0.14; J=0, parity=-1))
+initial = QMT.SpinParityState("rho", 1, -1)
+final = TwoMesonChannel(QMT.SpinParityState("pi+", 0, -1), QMT.SpinParityState("pi-", 0, -1))
 projection = QMT.partial_wave_projection(final, initial)
 @assert projection.matrix == ones(1, 1)
 ```
@@ -704,29 +688,6 @@ amplitude = matrix_element(final, operator, initial)
 - [`matrix_element`](@ref) — evaluate an operator between states.
 """
 struct RelativisticTwoBodyNormalization <: AmplitudeNormalization end
-"""
-Frozen Table V normalization: each amplitude has units MeV^(1/2), and its squared modulus is a partial width in MeV.
-
-## Example
-
-```julia
-using GIModel, GIModel.QuarkModelTransitions
-import GIModel.QuarkModelTransitions as QMT
-model = QMT.StrongDecayModel(1.0, 3.27, 0.4)
-channel = QMT.DecayChannel("rho", "pi+", "pi-", sqrt(4/3), :A, 1)
-initial = QMT.ReferenceState("rho", 0.77; J=1, parity=-1)
-final = TwoMesonChannel(QMT.ReferenceState("pi+", 0.14; J=0, parity=-1), QMT.ReferenceState("pi-", 0.14; J=0, parity=-1))
-operator = QMT.TableVReference(model, channel, PartialWave(1, 0))
-amplitude = matrix_element(final, operator, initial)
-@assert amplitude.normalization isa QMT.GITableVNormalization
-```
-
-## Related
-
-- `TableVReference` — evaluate a frozen paper row.
-"""
-struct GITableVNormalization <: AmplitudeNormalization end
-
 """One inspectable contribution to a transition amplitude."""
 struct TransitionTerm{T<:Number,P}
     label::String
@@ -852,8 +813,7 @@ The returned object records its normalization and contributions; use
 
 ## Initial states
 
-[`PhysicalState`](@ref) for native operators, `ReferenceState` for the
-qualified `TableVReference` compatibility backend.
+[`PhysicalState`](@ref), from [`physical_state`](@ref) or composed explicitly.
 
 ## Final states
 
@@ -862,14 +822,12 @@ qualified `TableVReference` compatibility backend.
 [`Vacuum`](@ref) for a meson-current matrix element,
 [`TwoPhotonChannel`](@ref) for two-photon annihilation.
 For pseudoscalar emission, order the daughters as `(surviving, emitted)`;
-the second must be a resolved elementary `0^-` state. Reference channels must
-match the labels of their supplied row.
+the second must be a resolved elementary `0^-` state.
 
 ## Operators
 
 [`PhotonEmission`](@ref), [`PseudoscalarEmission`](@ref),
-[`LeptonicCurrent`](@ref), [`TwoPhotonAnnihilation`](@ref),
-`TableVReference` (internal reference backend).
+[`LeptonicCurrent`](@ref), [`TwoPhotonAnnihilation`](@ref).
 [`GluonicAnnihilation`](@ref) supports only `decay_width`, not `matrix_element`.
 
 `PhotonEmission` returns a `RadiativeAmplitude`: M1 values are moments
@@ -880,8 +838,6 @@ The default constructor infers the multipole and flavor current from the states;
 `PseudoscalarEmission` returns a `TransitionAmplitude` with dimensionless
 Eq. (19) partial waves, compressed helicities, and coherent component terms.
 Its `g,h` couplings are additional phenomenological inputs supplied by the caller.
-`TableVReference` returns a `TransitionAmplitude` for one supplied paper-row
-partial wave in MeV^(1/2).
 
 `LeptonicCurrent` and `TwoPhotonAnnihilation` return an
 `AnnihilationAmplitude`. Its `.value` is respectively a dimensionless GI
@@ -893,7 +849,7 @@ universal invariant-amplitude normalization shared by these results.
 Emission momenta are calculated from the input-state masses. There is no public
 momentum override. Use [`mass_correction_factor`](@ref) separately to compare
 another mass or momentum while keeping waves, mixing, and operator parameters
-fixed. A closed reference emission channel has no amplitude correction ratio.
+fixed. An emission channel closed at the input masses has no correction ratio.
 Explicit flavor components are required where a current or isospin combination
 must be resolved; an averaged `:q` label alone does not specify that information.
 
@@ -921,8 +877,7 @@ Results: [`decay_width`](@ref), [`mass_correction_factor`](@ref),
 `partial_wave_projection`.
 
 Internal conventions: `RelativisticTwoBodyNormalization`,
-`GITableVNormalization`, `TransitionOperator`,
-`StrongDecayOperator`.
+`TransitionOperator`, `StrongDecayOperator`, `SpinParityState`.
 
 Primitive observables: `leptonic_decay_factor`,
 `gluonic_annihilation_width`, `two_photon_amplitude`,
@@ -938,15 +893,6 @@ function matrix_element(
     operator::StrongDecayOperator,
     initial::TransitionState,
 )
-    states = (initial, final.first, final.second)
-    reference = findfirst(state -> state isa ReferenceState, states)
-    if !isnothing(reference)
-        state = states[reference]
-        throw(ArgumentError(
-            "$(nameof(typeof(operator))) requires resolved PhysicalState inputs; " *
-            "`$(state.label)` is a wave-free ReferenceState",
-        ))
-    end
     throw(ArgumentError(
         "matrix_element is not implemented for operator $(nameof(typeof(operator)))",
     ))
@@ -963,13 +909,12 @@ the input states; a closed native emission channel returns zero.
 
 ## Initial states
 
-[`PhysicalState`](@ref) from [`physical_state`](@ref), `ReferenceState`
-for qualified `TableVReference` compatibility calculations.
+[`PhysicalState`](@ref) from [`physical_state`](@ref) or composed explicitly.
 
 ## Final states
 
 [`PhysicalState`](@ref) for photon emission, [`TwoMesonChannel`](@ref) for
-pseudoscalar emission or reference rows, [`LeptonNeutrinoChannel`](@ref) for
+pseudoscalar emission, [`LeptonNeutrinoChannel`](@ref) for
 pseudoscalar leptonic decay, [`MasslessLeptonPair`](@ref) for vector dilepton
 decay, [`TwoPhotonChannel`](@ref) for two photons, [`TwoGluonChannel`](@ref),
 [`ThreeGluonChannel`](@ref) for integrated gluonic rates.
@@ -978,7 +923,7 @@ decay, [`TwoPhotonChannel`](@ref) for two photons, [`TwoGluonChannel`](@ref),
 
 [`PhotonEmission`](@ref), [`PseudoscalarEmission`](@ref),
 [`LeptonicCurrent`](@ref), [`TwoPhotonAnnihilation`](@ref),
-[`GluonicAnnihilation`](@ref), `TableVReference` (internal reference backend).
+[`GluonicAnnihilation`](@ref).
 
 The final-state type must match the operator. `LeptonicCurrent(:P_P, ...)`
 requires a lepton-neutrino channel with an explicit CKM magnitude; vector
@@ -988,13 +933,11 @@ through the primitive `axial_tau_width`, in GeV.
 ## Amplitude inputs
 
 `TransitionAmplitude`, `RadiativeAmplitude`,
-`AnnihilationAmplitude` produced by `TwoPhotonAnnihilation`,
-`StrongDecayAmplitude` from the reference backend.
+`AnnihilationAmplitude` produced by `TwoPhotonAnnihilation`.
 For a leptonic current use the three-argument form to specify a physical final
 channel: its `Vacuum()` matrix element is a current, not a decay width.
 
-Native strong widths use `RelativisticTwoBodyNormalization`; reference
-rows use `GITableVNormalization`. M1 moments are converted with photon
+Strong widths use the Eq. (C2) `RelativisticTwoBodyNormalization`. M1 moments are converted with photon
 phase space; E1/M2 amplitudes are squared. Two-photon amplitudes are squared
 and converted from GeV to MeV. Gluonic formulas expose integrated rates only.
 
@@ -1049,10 +992,6 @@ end
 function Base.show(io::IO, state::PhysicalState)
     print(io, "PhysicalState(\"", state.label, "\", ", state.mass_GeV, " GeV, ",
         length(state.components), " component", length(state.components) == 1 ? "" : "s", ")")
-end
-
-function Base.show(io::IO, state::ReferenceState)
-    print(io, "ReferenceState(\"", state.label, "\", ", state.mass_GeV, " GeV)")
 end
 
 function Base.show(io::IO, channel::TwoMesonChannel)

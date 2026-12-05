@@ -1,6 +1,6 @@
 @testset "GI Appendix C / Table XI projection" begin
-    vector = ReferenceState("V", 0.7; J = 1, parity = -1)
-    pseudoscalar = ReferenceState("P", 0.1; J = 0, parity = -1)
+    vector = SpinParityState("V", 1, -1)
+    pseudoscalar = SpinParityState("P", 0, -1)
     final = TwoMesonChannel(vector, pseudoscalar)
 
     expected = Dict(
@@ -33,7 +33,7 @@
     )
 
     empty_projection = partial_wave_projection(
-        final, ReferenceState("J0+", 2.0; J = 0, parity = 1),
+        final, SpinParityState("J0+", 0, 1),
     )
     @test isempty(empty_projection.partial_waves)
     @test size(empty_projection.matrix) == (0, 2)
@@ -41,7 +41,7 @@
     for ((J, parity), rows) in expected
         projection = partial_wave_projection(
             final,
-            ReferenceState("parent", 2.0; J, parity),
+            SpinParityState("parent", J, parity),
         )
         @test [wave.relative_L for wave in projection.partial_waves] == first.(rows)
         @test projection.matrix ≈ reduce(vcat, permutedims(values) for (_, values) in rows)

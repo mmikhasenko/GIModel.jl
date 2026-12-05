@@ -7,11 +7,8 @@ using GIModel.QuarkModelTransitions: ALPHA_EM,
     GEV_TO_MEV,
     GLUONIC_CHANNELS,
     HBARC_FM2,
-    ReferenceState,
     allowed_partial_waves,
     axial_tau_width,
-    calibrate_strong_decay_model,
-    decay_momentum,
     dilepton_vector_width,
     e1_angular_coefficient,
     e1_transition_amplitude,
@@ -29,11 +26,10 @@ using GIModel.QuarkModelTransitions: ALPHA_EM,
     mock_wave_mass,
     neutral_m1_charge,
     partial_wave_projection,
+    SpinParityState,
     photon_momentum,
     photon_recoil_form_factor,
-    reduced_decay_amplitude,
     spin_flip_photon_amplitude,
-    strong_decay_amplitude,
     two_photon_amplitude,
     vector_current_prefactor,
     wavefunction_origin_smearing
@@ -52,7 +48,6 @@ const root = REPOSITORY_ROOT
     include("mass_correction.jl")
     include("radiative_decays.jl")
     include("photon_multipoles.jl")
-    include("strong_decays.jl")
     include("transition_amplitudes.jl")
 end
 

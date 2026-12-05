@@ -61,7 +61,7 @@ Diagonalization of every mixing block goes through one routine,
 | Appendix B, Eqs. (B1)–(B36) | flavor, spin and spatial wavefunction conventions | `QuarkModelTransitions/src/flavor_algebra.jl`, `spin_algebra.jl` |
 | Eq. (19) | pseudoscalar emission ``g\,\boldsymbol\sigma\cdot\boldsymbol q + h\,\boldsymbol\sigma\cdot\boldsymbol p'`` | [`PseudoscalarEmission`](@ref) (`pseudoscalar_emission.jl`) |
 | Appendix C, Eqs. (C1)–(C3) | helicity amplitudes, partial waves, width | `partial_wave_projection` (`transition_amplitudes.jl`), [`decay_width`](@ref) |
-| Table IV | single-Gaussian reduced amplitudes | the Table V reference backend (`strong_decays.jl`), used by GIPaper |
+| Table IV | single-Gaussian reduced amplitudes | GIPaper's analytic model (`GIPaper/src/sho_strong_decays.jl`); [`PseudoscalarEmission`](@ref) gives the same closed forms on single-oscillator states |
 | Appendix D | E1, M1 and M2 photon transitions | [`PhotonEmission`](@ref), `photon_transition_class` (`photon_emission.jl`, `radiative_decays.jl`) |
 | Eqs. (D7)–(D9) | leptonic widths | [`LeptonicCurrent`](@ref), `leptonic_decay_factor` (`annihilation_widths.jl`) |
 | Table VII (a)–(c) | leptonic, two-photon and gluonic annihilation | [`LeptonicCurrent`](@ref), [`TwoPhotonAnnihilation`](@ref), [`GluonicAnnihilation`](@ref) |

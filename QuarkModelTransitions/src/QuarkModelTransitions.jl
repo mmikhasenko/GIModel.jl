@@ -45,8 +45,6 @@ include("annihilation_amplitude.jl")
 
 include("pseudoscalar_emission.jl")
 
-include("strong_decays.jl")
-
 # =============================================================================
 # Table VII annihilation widths: gluonic QQ̄ → gluons
 # =============================================================================

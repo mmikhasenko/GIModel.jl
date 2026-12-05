@@ -3,10 +3,11 @@ module GIPaper
 # Comparison layer for the Godfrey-Isgur paper reproduction: reference-spectrum
 # catalogs (digitized paper data), row -> Meson mapping, model-vs-paper
 # comparison, and residual markdown reports. The physics computation lives in
-# GIModel; this package only consumes its public API.
+# GIModel; this package only consumes its public API. The one model GIPaper
+# holds itself is the paper's analytic single-oscillator strong-decay model
+# (`sho_strong_decays.jl`), which takes no GIModel wavefunctions.
 
 using GIModel
-using GIModel.QuarkModelTransitions: DecayChannel
 using TOML
 using CSV
 using Printf
@@ -32,6 +33,11 @@ include("table_policy.jl")
 
 export load_table_vi, load_table_vi_states
 include("table_vi.jl")
+
+export StrongDecayModel, ReducedAmplitudeConvention, TableIVPolynomial, LeadingS0,
+    decay_momentum, reduced_decay_amplitude, spatial_overlap, strong_decay_amplitude,
+    calibrate_strong_decay_model, DecayChannel, StrongDecayAmplitude, decay_amplitude
+include("sho_strong_decays.jl")
 
 export load_table_v
 include("table_v.jl")

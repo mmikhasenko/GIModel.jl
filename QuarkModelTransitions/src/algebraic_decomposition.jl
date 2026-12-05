@@ -224,14 +224,14 @@ function _eq19_angular_decomposition(
     emitted_flavor::_FlavorState,
     parent_flavor::_FlavorState,
 )
-    daughter_state = ReferenceState(
-        "daughter", 1.0; J = daughter.J,
-        parity = iseven(orbital_angular_momentum(daughter.L_label)) ? -1 : 1,
+    daughter_state = SpinParityState(
+        "daughter", daughter.J,
+        iseven(orbital_angular_momentum(daughter.L_label)) ? -1 : 1,
     )
-    emitted_state = ReferenceState("emitted-P", 0.1; J = 0, parity = -1)
-    parent_state = ReferenceState(
-        "parent", 2.0; J = parent.J,
-        parity = iseven(orbital_angular_momentum(parent.L_label)) ? -1 : 1,
+    emitted_state = SpinParityState("emitted-P", 0, -1)
+    parent_state = SpinParityState(
+        "parent", parent.J,
+        iseven(orbital_angular_momentum(parent.L_label)) ? -1 : 1,
     )
     channel = TwoMesonChannel(daughter_state, emitted_state)
     projection = partial_wave_projection(channel, parent_state)

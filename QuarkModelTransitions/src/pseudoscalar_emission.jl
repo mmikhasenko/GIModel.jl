@@ -21,9 +21,12 @@ are illustrative; quantitative predictions require a stated calibration using
 the chosen waves and conventions. For fixed inputs the amplitude is linear in
 `g` and `h`, including their relative sign and interference.
 
-This is distinct from the legacy fitted `A`/`S0` Table-IV model. The relation
-`A = (g + h/4) beta` holds only for the paper's equal-mass, equal-`beta`,
-single-oscillator reduction.
+The paper's Tables IV–V evaluate this operator analytically with single
+oscillator functions of one common `beta`; in that limit `A = (g + h/4) beta`
+and `S0 = 3 h beta`. Supplying such waves (for example from `central_spectrum`
+with `OscillatorSolver(nbasis = 1, beta_grid = [beta], converge = false)`)
+reproduces those closed forms. The analytic model itself, with the paper's
+further simplifications, lives in the GIPaper package.
 
 For a fixed-wave comparison use [`mass_correction_factor`](@ref) with
 `target_momentum` in GeV and an explicit `partial_wave`. The factor multiplies

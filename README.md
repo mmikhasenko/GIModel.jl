@@ -46,11 +46,12 @@ The package dependency is GIPaper → GIModel.
   — the `GIModel.QuarkModelTransitions` submodule: quark-model transition operators and observables consuming GIModel states
   and waves: channels, helicities, partial waves, coherent state composition,
   matrix elements, radiative and annihilation observables, charge radii,
-  widths, and the frozen Table IV/V reference backend.
+  and widths. Every calculation takes the wavefunctions of the supplied states.
 - **GIPaper** ([`GIPaper/`](GIPaper/README.md)) — the comparison layer. It owns
   the digitized paper data, maps reference rows to mesons (`reference_meson`,
   no fallback masses), runs `compare_reference`, applies the Table III
-  annihilation prescriptions, and writes residual reports. Its
+  annihilation prescriptions, and writes residual reports. It also holds the
+  paper's analytic single-oscillator strong-decay model used for Table V. Its
   `checks/` directory contains direct spectrum, mixing and decay comparisons.
 
 To install both packages into one environment:
@@ -123,15 +124,21 @@ algorithms. The changes in each release are recorded in [NEWS](NEWS.md).
 
 ## Beyond the 1985 paper
 
-The strong-decay tables in the paper use an analytic SU(6), single-oscillator-
-scale approximation with `beta = 0.40 GeV`. `QuarkModelTransitions` also
-applies the underlying Eq. (19) operator `g σ·q + h σ·p'` directly between
-resolved physical meson wavefunctions. The native path retains radial nodes,
-state-dependent length scales, coherent spectroscopic/flavor mixing, and the
-solver-native HO or FD representation; it returns helicities, all allowed
-partial waves, and an Eq. (C2) width. It is deliberately separate from the
-frozen Table IV/V reproduction because it goes beyond the approximation used
-for the paper's numerical strong-decay results.
+The strong-decay tables in the paper use an analytic SU(6), single-oscillator
+approximation: every meson is one harmonic-oscillator function with
+`beta = 0.40 GeV`, which turns each amplitude into a closed-form expression.
+`QuarkModelTransitions` applies the underlying Eq. (19) operator
+`g σ·q + h σ·p'` directly between resolved physical meson wavefunctions. It
+retains radial nodes, state-dependent length scales, coherent
+spectroscopic/flavor mixing, and the solver-native HO or FD representation; it
+returns helicities, all allowed partial waves, and an Eq. (C2) width.
+
+The paper's approximation is the limit of this calculation with a one-function
+oscillator basis at fixed `beta` (`central_spectrum` with
+`OscillatorSolver(nbasis = 1, beta_grid = [0.40], converge = false)`). The
+analytic model, with the further simplifications behind the paper's numeric
+column, is a separate model in GIPaper; its tests check that it agrees with the
+native calculation in that limit.
 
 Transition calculations use `matrix_element(final, operator, initial)` and
 `decay_width`, with masses and momenta derived from the GIModel states.

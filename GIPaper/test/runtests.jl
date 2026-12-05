@@ -1,6 +1,5 @@
 using Test, CSV, TOML, GIModel, GIPaper
 using GIModel.QuarkModelTransitions
-const QMT = GIModel.QuarkModelTransitions
 
 @testset "GIPaper reference comparisons" begin
     params, mq = load_parameters_and_quark_masses(model_parameters_path())
@@ -41,17 +40,20 @@ const QMT = GIModel.QuarkModelTransitions
         fraction = mq["c"] / (mq["c"] + mq["d"])
         channels = load_table_v(rows; heavy_fraction_for = _ -> fraction)
         @test !isempty(channels)
-        momentum(parent, a, b) = QMT.decay_momentum(
+        momentum(parent, a, b) = decay_momentum(
             experimental_mass("V", parent), experimental_mass("V", a), experimental_mass("V", b))
         policy = load_table_policy()["table_v"]
-        model = QMT.calibrate_strong_decay_model(momentum("rho", "pi", "pi"),
-            momentum("B", "omega", "pi"); convention = QMT.LeadingS0(),
+        model = calibrate_strong_decay_model(momentum("rho", "pi", "pi"),
+            momentum("B", "omega", "pi"); convention = LeadingS0(),
             rho_amplitude = policy["rho_amplitude"], B_amplitude = policy["B_amplitude"])
         # Independent, non-calibration row; 5% allows the pinned modern kinematics.
         reference = only(r for r in rows if r.decay == "phi -> K Kbar" && r.section == "1^3S_1")
         channel = only(load_table_v((reference,)))
-        amplitude = QMT.decay_amplitude(model, channel, momentum("phi", "K", "K");
-            convention = QMT.LeadingS0()).total
+        amplitude = decay_amplitude(model, channel, momentum("phi", "K", "K");
+            convention = LeadingS0()).total
         @test amplitude ≈ parse(Float64, reference.amp_MeV) rtol = 0.05
     end
+
+    include("sho_strong_decays.jl")
+    include("sho_native_limit.jl")
 end

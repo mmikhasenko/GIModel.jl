@@ -42,7 +42,8 @@ electromagnetic conventions are tracked here before/while they are encoded.
 
 ### Equation provenance ([PAPER] transcribed vs [DERIVED] in-module)
 
-An amplitude factorizes as `amp = c * X(qbar) * spatial_overlap`
+In GIPaper's analytic model (`GIPaper/src/sho_strong_decays.jl`) an amplitude
+factorizes as `amp = c * X(qbar) * spatial_overlap`
 (matrix element x numerical overlap):
 
 | factor | symbol | provenance | where |
@@ -53,13 +54,22 @@ An amplitude factorizes as `amp = c * X(qbar) * spatial_overlap`
 | spatial overlap | `qbar^L sqrt(q/2pi) e^{-(1/4) r^2 q^2/b_c^2}` (`r=1/2` is the light `e^{-q^2/16b^2}`) | **[DERIVED]** SHO integral | `spatial_overlap` |
 | breakup momentum | `q` | **[DERIVED]** Kallen | `decay_momentum` |
 | unequal-mass form factor + recoil | footnote d | **[PAPER]** shape, **[DERIVED]** value | `spatial_overlap(; heavy_fraction, recoil)` |
-| partial width | `|amp|^2` | **[DERIVED]** GI normalization | `decay_width` |
+| partial width | `|amp|^2` | **[DERIVED]** GI normalization | `abs2(amplitude.total)` |
 
 **Leading-S0 convention.** The paper's structure-dependent (S/D/P) numeric
 column uses the *leading constant* `S0 = 3 h beta` (dropping the
 `-k A qbar^2` polynomial of Table IV). That is what reproduces the reported
 `S0 ~ 3.29` and the D/P rows to ~1%; it is the `LeadingS0()` convention (default
 of `decay_amplitude`), while `TableIVPolynomial()` keeps the printed polynomial.
+
+**Relation to the native operator.** The `TableIVPolynomial()` expressions are
+the exact closed forms of Eq. (19) on single oscillator functions of one
+common `beta`. `PseudoscalarEmission` evaluated on such states (`central_spectrum`
+with `OscillatorSolver(nbasis = 1, beta_grid = [beta], converge = false)`, and
+`A = (g + h/4) beta`, `S0 = 3 h beta`) reproduces them to quadrature precision
+after the isospin sum (`GIPaper/test/sho_native_limit.jl`). `LeadingS0()` and the
+`A' ~ A'' ~ A0 ~ A` convention are simplifications of the amplitude algebra
+with no wavefunction counterpart.
 
 ### Physical-state composition and identical daughters
 
@@ -87,10 +97,9 @@ three-state composer. A pure-component kernel must not repeat that factor.
 - `data/table_v_strong_decays.csv`: the canonical,
   page-image-verified transcription of all of Table V (220 rows, see
   `README_canonical_tables.md`).
-- `QuarkModelTransitions/src/strong_decays.jl`: the row-oriented API — `DecayChannel`,
+- `GIPaper/src/sho_strong_decays.jl`: the analytic model — `DecayChannel`,
   `decay_amplitude` returning the 3-way `StrongDecayAmplitude` decomposition
-  (`coefficient`/`reduced`/`spatial_overlap`/`total`),
-  `reduced_matrix_element`, `decay_width`, `MesonMasses`, the
+  (`coefficient`/`reduced`/`spatial_overlap`/`total`), the
   `LeadingS0()`/`TableIVPolynomial()`
   conventions, and the charm footnote-d path. Leading calibration gives
   `A = 1.644`, `S0 = 3.291` (`beta = 0.40 GeV`).
@@ -99,7 +108,7 @@ three-state composer. A pure-component kernel must not repeat that factor.
   classification, and per-miss diagnosis. This ledger intentionally does not
   copy those generated totals.
 - `GIPaper.load_table_v` owns the adapter from the paper's canonical CSV schema
-  to QuarkModelTransitions' reusable `DecayChannel` type.
+  to the analytic model's `DecayChannel` type.
 
 ### Findings that make Table V reproduce
 

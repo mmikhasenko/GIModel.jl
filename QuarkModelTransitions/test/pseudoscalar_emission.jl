@@ -107,7 +107,8 @@ end
     final = TwoMesonChannel(rho, pion)
     amplitude = matrix_element(final, operator, a1)
 
-    @test amplitude.momentum_GeV ≈ decay_momentum(a1.mass_GeV,rho.mass_GeV,pion.mass_GeV)
+    M, m1, m2 = a1.mass_GeV, rho.mass_GeV, pion.mass_GeV
+    @test amplitude.momentum_GeV ≈ sqrt((M^2 - (m1 + m2)^2) * (M^2 - (m1 - m2)^2)) / (2M)
     for wave in partial_waves(amplitude), q in (0.31,0.1im)
         correction = mass_correction_factor(final,operator,a1; target_momentum=q,partial_wave=wave)
         target = QuarkModelTransitions._pseudoscalar_matrix_element(final,operator,a1,q)
@@ -325,8 +326,9 @@ end
     H4 = amplitude[PartialWave(4, 0)]
     width_amplitude = sqrt(1000q / (2pi * (2hstate.J + 1))) * H4
     A = (operator.g + operator.h / 4) * beta
-    extracted = width_amplitude /
-                (A * QuarkModelTransitions.spatial_overlap(q, 4, beta))
+    # Table V's single-oscillator overlap q̄^L sqrt(q/2π) exp(-q²/16β²), q in MeV.
+    sho_overlap = (q / beta)^4 * sqrt(1000q / (2pi)) * exp(-q^2 / (16beta^2))
+    extracted = width_amplitude / (A * sho_overlap)
 
     @test extracted ≈ im / sqrt(241920) rtol = 2e-12
     @test abs(extracted) ≈ abs(-inv(sqrt(241920))) rtol = 2e-12
