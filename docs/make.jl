@@ -80,6 +80,21 @@ end
 
 copy_reports()
 
+# The interactive lectures are static HTML in LearningTrack/interactive. VitePress
+# copies `src/public` to the site root as it is, so they appear under /lectures/.
+const LECTURES = joinpath(ROOT, "LearningTrack", "interactive")
+const LECTURE_DEST = joinpath(DOCS, "src", "public", "lectures")
+
+function copy_lectures()
+    rm(LECTURE_DEST; force = true, recursive = true)
+    mkpath(LECTURE_DEST)
+    for entry in ("index.html", "assets", "lectures", "exercises")
+        cp(joinpath(LECTURES, entry), joinpath(LECTURE_DEST, entry))
+    end
+end
+
+copy_lectures()
+
 # Executed pages are rendered locally (docs/render.jl) and committed. Refuse to
 # publish a page whose .qmd source changed after it was rendered.
 function check_rendered_pages()

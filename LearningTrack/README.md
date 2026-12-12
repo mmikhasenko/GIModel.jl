@@ -12,6 +12,9 @@ statement and its cited earlier results without reading the worked solution.
 Conceptual design questions specify the expected output, such as a table,
 controlled comparison, or brief pseudocode.
 
+[`interactive/`](interactive/README.md) holds slide lectures with live widgets on
+the variational technique, published with the documentation.
+
 ## Download the sheets
 
 Each link downloads the PDF from the latest successful learning-sheet build on

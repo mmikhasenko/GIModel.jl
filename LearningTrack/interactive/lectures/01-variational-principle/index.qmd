@@ -1,0 +1,508 @@
+---
+pagetitle: "The variational technique · Interactive Lectures"
+format:
+  revealjs:
+    theme: simple
+    width: 1920
+    height: 1080
+    margin: 0.035
+    slide-number: c/t
+    controls: true
+    transition: none
+    center: false
+    auto-stretch: false
+    html-math-method: mathml
+    css: ../../assets/lecture.css
+    include-in-header: ../../assets/lecture-layout.html
+---
+
+## The variational technique {.title-slide #find-the-state-by-lowering-its-energy}
+
+From a trial wavefunction to a bound-state calculation
+
+**Choose a shape. Compute its energy. Improve it.**
+
+Interactive lecture 01 · 75–90 minutes
+
+No prior worksheet required · F: full screen · Esc: overview
+
+## The question: how low can the energy go?
+
+::: {.flow}
+<div class="box">Known Hamiltonian<br><small>the rule for calculating energy</small></div>
+<div class="arrow">→</div>
+<div class="box dark">Vary the state</div>
+<div class="arrow">→</div>
+<div class="box">Ground-state estimate<br><small>an energy and a wavefunction</small></div>
+:::
+
+We know the forces but may not know the exact wavefunction.
+
+The variational method searches a manageable family of trial states for the lowest energy.
+
+::: {.takeaway}
+An approximate state can give a rigorous upper estimate of the ground energy—if we evaluate the same Hamiltonian correctly.
+:::
+
+## Plan
+
+::: {.route}
+**1 · Describe a state** — amplitude, probability, normalization
+
+**2 · Measure its energy** — expectation values and the Rayleigh quotient
+
+**3 · Improve the shape** — a Gaussian and a known test problem
+
+**4 · Enlarge the space** — basis functions, matrices, convergence
+
+**5 · Apply the method** — a three-dimensional confined quark pair
+:::
+
+## States and probabilities {.section-title}
+
+Part 1 · What does the trial function mean?
+
+## An amplitude is not a probability
+
+::: {.columns}
+::: {.column width="48%"}
+The complex function $\psi(x)$ is the **probability amplitude** at position $x$.
+
+$$\rho(x)=|\psi(x)|^2=\psi^*(x)\psi(x).$$
+
+The star means complex conjugation; $i^2=-1$.
+
+$\rho(x)\,dx$ is the probability in a small interval $dx$.
+:::
+::: {.column width="48%"}
+A normalized state has total probability one:
+
+$$\int_{-\infty}^{\infty}|\psi(x)|^2\,dx=1.$$
+
+For an unnormalized nonzero function $f$,
+
+$$\psi=\frac{f}{\sqrt{\int|f|^2\,dx}}.$$
+
+Multiplying $f$ by a nonzero real constant changes no normalized probabilities.
+:::
+:::
+
+## A Gaussian gives us one shape parameter
+
+$$f(x)=A e^{-ax^2/2},\qquad
+\psi_a(x)=\left(\frac a\pi\right)^{1/4}e^{-ax^2/2}.$$
+
+::: {.three-col}
+::: {.rule}
+<h3>A: raw amplitude</h3>
+Changes the unnormalized height. Normalization removes this freedom.
+:::
+::: {.rule .pink-rule}
+<h3>a &gt; 0: inverse width squared</h3>
+Larger $a$ makes a narrower state. Its root-mean-square (rms) width is $1/\sqrt{2a}$.
+:::
+::: {.rule}
+<h3>x: position</h3>
+For the next experiments, $x$ and $a$ are dimensionless. We specify the physical units shortly.
+:::
+:::
+
+## Try it: normalize and change the width {.lab-slide}
+
+<div class="subtitle">Predict first: which control changes the normalized probability density?</div>
+<iframe class="widget" src="widget.html?mode=shape" title="Normalize and resize a Gaussian wavefunction"></iframe>
+
+## An expectation value is an average
+
+For a normalized state, the average of a position-dependent quantity $g(x)$ is
+
+$$\langle g\rangle=\int_{-\infty}^{\infty}\psi^*(x)g(x)\psi(x)\,dx.$$
+
+For the centered Gaussian, $\langle x\rangle=0$ and $\langle x^2\rangle=1/(2a)$.
+
+More generally, an observable is represented by an **operator** $\widehat O$ acting on the wavefunction:
+
+$$\langle\widehat O\rangle=\int\psi^*\widehat O\psi\,dx,
+\qquad \widehat p=-i\hbar\frac{d}{dx}.$$
+
+Here $\widehat p$ is momentum and $\hbar$ is the reduced Planck constant. We omit operator hats from now on.
+
+## The Hamiltonian is the energy operator
+
+For a particle of mass $m$ in a potential $V(x)$,
+
+$$H=\underbrace{-\frac{\hbar^2}{2m}\frac{d^2}{dx^2}}_{\text{kinetic operator }T}
++\underbrace{V(x)}_{\text{potential operator}}.$$
+
+An exact stationary state obeys $H\psi_n=E_n\psi_n$: applying $H$ returns the same shape multiplied by its energy $E_n$.
+
+The **ground state** has the smallest energy, denoted $E_0$.
+
+::: {.takeaway}
+A trial state need not solve this equation. We can still calculate its average energy.
+:::
+
+## The Rayleigh quotient removes amplitude freedom
+
+For any nonzero trial function in the Hamiltonian's domain,
+
+$$E[\psi]=\frac{\int\psi^* H\psi\,dx}{\int\psi^*\psi\,dx}.$$
+
+Square brackets mean that $E$ depends on an entire function: this is an **energy functional**.
+
+For a normalized state, the denominator is one and $E[\psi]=\langle H\rangle$.
+
+For a family $\psi_a$, it becomes an ordinary function of a parameter: $E(a)=E[\psi_a]$.
+
+::: {.takeaway}
+Minimize over shape parameters. An overall amplitude cancels from the numerator and denominator.
+:::
+
+## A test with a known answer {.section-title}
+
+Part 2 · Find the oscillator ground state by varying a Gaussian
+
+## Choose the units before calculating
+
+Take a harmonic potential $V(X)=m\omega^2X^2/2$, where $\omega$ is its angular frequency and $X$ is the physical position.
+
+Define the oscillator length $\ell=\sqrt{\hbar/(m\omega)}$ and dimensionless position $x=X/\ell$.
+
+Measure energy in $\hbar\omega$ and momentum in $\hbar/\ell$. In these units,
+
+$$H=\tfrac12(p^2+x^2),\qquad p=-i\frac{d}{dx},\qquad E_n=n+\tfrac12.$$
+
+$n=0,1,2,\ldots$ labels oscillator states. The known ground energy is $E_0=1/2$.
+
+::: {.small}
+From here through the quartic experiment, $H$, $p$, $x$, and $E$ denote these dimensionless quantities.
+:::
+
+## Squeezing costs kinetic energy
+
+For $\psi_a=(a/\pi)^{1/4}e^{-ax^2/2}$, we already know $\langle x^2\rangle=1/(2a)$.
+
+::: {.columns}
+::: {.column width="48%"}
+**Potential energy**
+
+$$\langle V\rangle=\tfrac12\langle x^2\rangle=\frac1{4a}.$$
+
+Spreading the state places probability farther up the potential well.
+:::
+::: {.column width="48%"}
+**Kinetic energy**
+
+$$\langle T\rangle=\frac12\int|\psi_a'|^2dx=\frac a4.$$
+
+Integration by parts has no boundary term for a decaying Gaussian. Use $\psi_a'=-ax\psi_a$.
+:::
+:::
+
+::: {.takeaway}
+The total is $E(a)=(a+1/a)/4$. Neither an arbitrarily narrow nor an arbitrarily broad Gaussian wins.
+:::
+
+## Try it: balance kinetic and potential energy {.lab-slide}
+
+<div class="subtitle">Find the minimum by hand with the slider, then check it with the button.</div>
+<iframe class="widget" src="widget.html?mode=energy" title="Balance kinetic and potential energy"></iframe>
+
+## Minimization gives an answer—and a check
+
+$$\frac{dE}{da}=\frac14(1-a^{-2})=0
+\quad\Rightarrow\quad a_\star=1,\qquad E(a_\star)=\frac12.$$
+
+$E(a)$ diverges as $a\to0$ and $a\to\infty$, so this stationary point is the global minimum.
+
+The Gaussian family happens to contain the exact oscillator ground state. This is why the estimate is exact here.
+
+::: {.takeaway}
+For another potential, the best Gaussian will usually remain approximate. Optimizing one parameter cannot repair every missing shape.
+:::
+
+## Why the energy cannot go too low
+
+We write $|\psi\rangle$ for a state and $\langle\phi|\psi\rangle=\int\phi^*\psi\,dx$ for its inner product. These are **ket** and **bra–ket** notation.
+
+Use orthonormal exact eigenstates $|n\rangle$ with $H|n\rangle=E_n|n\rangle$:
+
+$$|\psi\rangle=\sum_n c_n|n\rangle,\qquad
+\sum_n|c_n|^2=1,\qquad E[\psi]=\sum_n|c_n|^2 E_n\ge E_0.$$
+
+$c_n$ is the amplitude for eigenstate $n$; $|c_n|^2$ is its probability weight.
+
+::: {.small}
+Assumptions: one fixed self-adjoint (Hermitian) Hamiltonian bounded below, with admissible trial functions. The displayed sum assumes a complete discrete eigenbasis; the spectral-integral version covers a continuum.
+:::
+
+## Try it: a weighted average cannot cross the floor {.lab-slide}
+
+<div class="subtitle">Mix oscillator states 0 and 2: E = (1 − w) × 0.5 + w × 2.5. Here w is a probability, not momentum.</div>
+<iframe class="widget" src="widget.html?mode=bound" title="Explore the variational energy bound"></iframe>
+
+## What does the bound actually tell us?
+
+**An optimized state gives $E=0.53$ and the exact ground energy is $0.50$. Which statement follows?**
+
+A. The wavefunction is accurate everywhere to 6%.
+
+B. The variational ground-energy estimate lies above the exact value.
+
+C. Every observable is accurate to 6%.
+
+::: {.fragment .takeaway}
+**B.** The theorem bounds the energy. It does not give a pointwise error bar for the wavefunction or a common error bar for every observable.
+:::
+
+## From shapes to matrices {.section-title}
+
+Part 3 · A basis is a representation, not a choice of physical potential
+
+## What is a basis function?
+
+Choose linearly independent functions $\phi_i(x)$ and combine them:
+
+$$\psi(x)=\sum_{i=0}^{N-1}c_i\phi_i(x).$$
+
+$N$ counts functions. The coefficient $c_i$ changes the amount and sign or phase of function $i$ in the sum.
+
+For an orthonormal basis, $\int\phi_i^*\phi_j\,dx=\delta_{ij}$, where $\delta_{ij}=1$ if $i=j$ and $0$ otherwise.
+
+::: {.takeaway}
+Varying one width explores a family of shapes. Varying several coefficients explores an entire finite-dimensional trial space.
+:::
+
+## Build the matrix from the operator
+
+Each Hamiltonian matrix element is an integral:
+
+$$H_{ij}=\int\phi_i^*(x)H\phi_j(x)\,dx.$$
+
+The overlap matrix is $G_{ij}=\int\phi_i^*\phi_j\,dx$. In an orthonormal basis, $G=\mathbb I$ (the identity matrix).
+
+For the coefficient column $c=(c_0,\ldots,c_{N-1})^{\mathsf T}$,
+
+$$E(c)=\frac{c^\dagger Hc}{c^\dagger Gc}.$$
+
+The dagger means conjugate transpose. The same letter $H$ denotes the operator or its matrix; the indices tell you which is meant.
+
+## Rayleigh–Ritz is constrained minimization
+
+Impose $c^\dagger Gc=1$ with a Lagrange multiplier $\varepsilon$:
+
+$$\mathcal F(c,\varepsilon)=c^\dagger Hc-\varepsilon(c^\dagger Gc-1).$$
+
+Vary each $c_i^*$ independently:
+
+$$\sum_j H_{ij}c_j-\varepsilon\sum_jG_{ij}c_j=0
+\quad\Rightarrow\quad Hc=\varepsilon Gc.$$
+
+Multiplying by $c^\dagger$ shows $\varepsilon=E(c)$. The smallest generalized eigenvalue is the minimum in the chosen space.
+
+::: {.takeaway}
+Matrix diagonalization solves the projected problem. The approximation is the restriction to the trial space.
+:::
+
+## A two-function calculation you can do by hand
+
+In an orthonormal trial basis, suppose
+
+$$H=\begin{pmatrix}1&1/2\\1/2&2\end{pmatrix},\qquad
+\det(H-E\mathbb I)=(1-E)(2-E)-\tfrac14.$$
+
+With only the first function, the energy is $H_{00}=1$.
+
+With both functions, the lowest eigenvalue is
+
+$$E_- =\frac{3-\sqrt2}{2}\simeq0.792893.$$
+
+The coefficient ratio is $c_1/c_0=2(E_- -1)\simeq-0.4142$. Mixing the second shape lowers the energy.
+
+::: {.small}
+Illustrative matrix in arbitrary energy units. Its entries are not a quark-model calculation.
+:::
+
+## A genuinely approximate problem {#a-genuinely-approximate-problem}
+
+Keep the oscillator units, but change the **physical Hamiltonian**:
+
+$$H=\tfrac12(p^2+x^2)+\lambda x^4,\qquad \lambda\ge0.$$
+
+$\lambda$ is the dimensionless strength of the quartic term. $\lambda=0$ recovers the oscillator; $\lambda>0$ makes the walls steeper.
+
+We will represent the state with oscillator functions even though this potential is not purely quadratic.
+
+::: {.takeaway}
+Changing $\lambda$ changes the physical problem. Changing a basis scale changes how we approximate the same problem.
+:::
+
+## Two explicit shapes make the basis concrete
+
+The first two **even** oscillator functions are
+
+$$\phi_0(x)=\pi^{-1/4}e^{-x^2/2},\qquad
+\phi_2(x)=\frac{2x^2-1}{\sqrt2}\,\phi_0(x).$$
+
+They are normalized and mutually orthogonal. $\phi_2$ changes sign at its two nodes; a basis function need not resemble the final ground state.
+
+Introduce a dimensionless basis scale $\beta>0$:
+
+$$\phi_n^{(\beta)}(x)=\sqrt\beta\,\phi_n(\beta x).$$
+
+The factor $\sqrt\beta$ preserves the norm. For $n=0$, the Gaussian parameter is $a=\beta^2$.
+
+## Try it: combine two shapes {.lab-slide}
+
+<div class="subtitle">ψ = cos θ φ₀ + sin θ φ₂. Orthonormality makes the norm one for every mixing angle θ.</div>
+<iframe class="widget" src="widget.html?mode=basis" title="Mix two scaled oscillator basis functions"></iframe>
+
+## What the convergence widget calculates
+
+For the even quartic potential, the nondegenerate ground state is even. Use $n=0,2,\ldots,2(N-1)$.
+
+In the reference oscillator basis, the scaled matrix elements are
+
+$$H_{ij}(\beta)=\frac{\beta^2}{2}(p^2)_{ij}
++\frac{1}{2\beta^2}(x^2)_{ij}+\frac{\lambda}{\beta^4}(x^4)_{ij}.$$
+
+For example, one function gives
+
+$$H_{00}=\frac{\beta^2}{4}+\frac{1}{4\beta^2}+\frac{3\lambda}{4\beta^4}.$$
+
+::: {.small}
+The widget evaluates analytic matrix elements and diagonalizes the matrix. $N$ counts retained even functions, not the largest oscillator index.
+:::
+
+## Try it: enlarge the space, then change its scale {.lab-slide}
+
+<div class="subtitle">Hold λ and β fixed while increasing N. Then hold N fixed and scan β. Finally recover λ = 0, β = 1.</div>
+<iframe class="widget" src="widget.html?mode=ritz" title="Compute Rayleigh–Ritz convergence in a quartic potential"></iframe>
+
+## Why more functions cannot raise the minimum
+
+Let $\mathcal V_N$ be the span of the first $N$ basis functions. At fixed scale,
+
+$$\mathcal V_N\subset\mathcal V_{N+1}
+\quad\Rightarrow\quad E_0\le E_0^{(N+1)}\le E_0^{(N)}.$$
+
+$E_0^{(N)}$ denotes the minimum in the $N$-function space; $E_0$ is the exact ground energy.
+
+Every old trial state is still available in the larger space. The optimizer can retain it or find something better.
+
+::: {.takeaway}
+If you also change $\beta$, the spaces need not be nested. Compare basis size and basis scale independently.
+:::
+
+## When should we stop?
+
+::: {.three-col}
+::: {.rule}
+<h3>Basis size</h3>
+Choose a tolerance, such as $10^{-4}$ in oscillator energy units. Compare $N$ with $N+1$.
+:::
+::: {.rule .pink-rule}
+<h3>Basis scale</h3>
+Scan $\beta$ independently. Expand the interval if the best result sits on its boundary.
+:::
+::: {.rule}
+<h3>Numerical accuracy</h3>
+Control integration error and eigensolver precision. Test every retained energy level.
+:::
+:::
+
+::: {.takeaway}
+Stability is evidence, not proof of exactness. Bounds for excited levels follow from the min–max principle; an arbitrary excited trial state is not enough.
+:::
+
+## A confined quark pair {.section-title}
+
+Part 4 · Return to physical units and three spatial dimensions
+
+## Define the model before choosing the trial state
+
+For two spinless constituents with masses $m_1,m_2$, use their relative coordinate $\mathbf r$ and reduced mass $\mu=m_1m_2/(m_1+m_2)$.
+
+$$H=\frac{\mathbf p^2}{2\mu}+br-\frac\kappa r,\qquad r=|\mathbf r|.$$
+
+::: {.three-col}
+::: {.rule}
+<h3>Kinetic energy</h3>
+$\mathbf p=-i\boldsymbol\nabla$ in natural units $\hbar=c=1$. $\mu$ is in GeV.
+:::
+::: {.rule .pink-rule}
+<h3>Confinement</h3>
+$b>0$ is the string tension, in GeV². The energy $br$ increases with separation.
+:::
+::: {.rule}
+<h3>Attraction</h3>
+$\kappa\ge0$ is dimensionless. The term $-\kappa/r$ attracts the pair at short distances.
+:::
+:::
+
+::: {.small}
+$r$ is in GeV⁻¹ and energies are in GeV. This nonrelativistic model omits spin, smearing, and running coupling; its energy excludes rest masses and a constant offset.
+:::
+
+## A three-dimensional Gaussian has a different measure
+
+Choose the spherical, orbital-$L=0$ trial state
+
+$$\psi_\beta(\mathbf r)=\left(\frac{\beta^3}{\pi^{3/2}}\right)^{1/2}e^{-\beta^2r^2/2}.$$
+
+Here $\beta$ has units GeV: it is an inverse length, unlike the earlier dimensionless scale.
+
+For spherical functions, $d^3r=4\pi r^2dr$ after angular integration. Thus
+
+$$\langle r\rangle=\frac{2}{\sqrt\pi\beta},\qquad
+\langle1/r\rangle=\frac{2\beta}{\sqrt\pi},\qquad
+\langle\mathbf p^2\rangle=\frac{3\beta^2}{2}.$$
+
+The root-mean-square separation is $r_{\mathrm{rms}}=\sqrt{\langle r^2\rangle}=\sqrt{3/2}/\beta$. Multiply GeV⁻¹ by $0.19732698$ to obtain fm.
+
+## Predict the size before optimizing
+
+$$E(\beta)=\underbrace{\frac{3\beta^2}{4\mu}}_{\text{kinetic}}
++\underbrace{\frac{2b}{\sqrt\pi\beta}}_{\text{confinement}}
+-\underbrace{\frac{2\kappa\beta}{\sqrt\pi}}_{\text{attraction}}.$$
+
+At larger $\beta$, the state is smaller: kinetic energy rises, confinement energy falls, and attraction becomes stronger.
+
+Increasing $\mu$ reduces the kinetic penalty at fixed $\beta$. Predict how the optimal size will respond.
+
+::: {.takeaway}
+Optimize the same energy expression you can explain term by term. A fitted number without its units and model assumptions is not a physical prediction.
+:::
+
+## Try it: optimize a confined pair {.lab-slide}
+
+<div class="subtitle">Optimize, double μ, and optimize again. Then vary b and κ separately. Explain each change in the rms separation.</div>
+<iframe class="widget" src="widget.html?mode=cornell" title="Optimize a Gaussian in a Cornell potential"></iframe>
+
+## Bridge to the Godfrey–Isgur model
+
+The workflow is unchanged: choose a symmetry sector → build matrix elements → diagonalize → test convergence.
+
+The Godfrey–Isgur (GI) model replaces the simple kinetic term with
+
+$$\sqrt{\mathbf p^2+m_1^2}+\sqrt{\mathbf p^2+m_2^2},$$
+
+which includes constituent rest energies, and adds smeared interactions, spin terms, and momentum-dependent factors.
+
+A **sector** fixes conserved quantum numbers, such as total angular momentum and parity, so states can be treated in compatible blocks.
+
+::: {.small}
+[Godfrey & Isgur, Phys. Rev. D 32 (1985) 189](https://doi.org/10.1103/PhysRevD.32.189) · [GIModel documentation](https://mmikhasenko.github.io/GIModel.jl/dev/)
+:::
+
+## Your final experiment
+
+Set the quartic widget to $\lambda=0.5$. Find a basis size for which $N\to N+1$ shifts the energy by less than $10^{-4}$, then test the scale dependence.
+
+Explain **why** the estimate lies above the true ground energy, **when** adding functions cannot make it worse, and **what** the energy check does not certify.
+
+[Exercise sheet 01](../../exercises/01-variational.html) · [Course index](../../index.html)
+
+Next: [scattering and boundary matching](../01-variational-rgm/index.html). There the energy is fixed and the outgoing wave is unknown; the relevant principle is stationarity, not an energy minimum.
+
+Optional onward study: [LearningTrack](https://mmikhasenko.github.io/GIModel.jl/dev/course).

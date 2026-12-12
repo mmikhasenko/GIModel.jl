@@ -1,0 +1,32 @@
+<script>
+// Footer placement follows RUB-EP1/2026-Nuclear-and-particle-physics,
+// slides/lectures/Lecture_7/layout.html: use Reveal's scaled canvas.
+document.addEventListener('DOMContentLoaded', () => {
+  const canvas = document.querySelector('.reveal .slides');
+  if (!canvas) return;
+  // Keep the heading stable while the teaching content fills the remaining canvas.
+  canvas.querySelectorAll(':scope > section').forEach(section => {
+    const body = document.createElement('div');
+    body.className = 'slide-body';
+    [...section.children].forEach(child => {
+      if (child.tagName !== 'H2' && !child.classList.contains('notes')) body.appendChild(child);
+    });
+    section.appendChild(body);
+  });
+  const footer = document.createElement('div');
+  footer.className = 'deck-footer';
+  ['Interactive Lectures', document.title.split(' · ')[0].replace(/^The /, ''), 'GIModel.jl'].forEach(text => {
+    const label = document.createElement('span');
+    label.textContent = text;
+    footer.appendChild(label);
+  });
+  canvas.appendChild(footer);
+  const attachPageNumber = () => {
+    const number = document.querySelector('.reveal .slide-number');
+    if (number) canvas.appendChild(number);
+  };
+  attachPageNumber();
+  window.addEventListener('load', attachPageNumber);
+  if (window.Reveal) Reveal.on('ready', attachPageNumber);
+});
+</script>
