@@ -1,0 +1,370 @@
+---
+pagetitle: "Scattering and boundary matching · Interactive Lectures"
+format:
+  revealjs:
+    theme: simple
+    width: 1920
+    height: 1080
+    margin: 0.035
+    slide-number: c/t
+    controls: true
+    transition: none
+    center: false
+    auto-stretch: false
+    html-math-method: mathml
+    css: ../../assets/lecture.css
+    include-in-header: ../../assets/lecture-layout.html
+---
+
+## Scattering and boundary matching {.title-slide}
+
+From interior shapes to outgoing waves
+
+**Fix the energy. Match the boundary. Seek stationarity.**
+
+Interactive lecture 02 · 60–75 minutes
+
+After Lecture 01 · A single-channel introduction to variational RGM ideas
+
+## A different question from bound-state variation
+
+::: {.columns}
+::: {.column width="48%"}
+<h3>Bound state</h3>
+The wavefunction decays at large distance and is square-integrable.
+
+We vary its shape to estimate an **unknown energy**.
+
+The Rayleigh quotient provides an upper bound on the ground energy.
+:::
+::: {.column width="48%"}
+<h3>Scattering state</h3>
+An incoming wave meets an interaction and generates an outgoing wave.
+
+The collision energy is **fixed**. We seek the outgoing amplitude and phase.
+
+The variational principle is stationarity; it is not an energy minimum.
+:::
+:::
+
+## Plan
+
+::: {.route}
+**1 · Define the waves** — relative coordinates, radial motion, incoming flux
+
+**2 · Match at a boundary** — Gaussian interiors and free exteriors
+
+**3 · Vary a combination** — fixed incoming amplitude and a linear system
+
+**4 · Check the calculation** — residuals, unitarity, and convergence
+:::
+
+::: {.small}
+The browser examples teach matching and algebra. They do not implement a microscopic quark interaction or predict a hadron-scattering observable.
+:::
+
+## Define the scattering problem {.section-title}
+
+Part 1 · One relative coordinate and one open channel
+
+## Two clusters, one relative coordinate
+
+In the **resonating group method (RGM)**, retain chosen internal states of two composite clusters—such as two hadrons—and solve for their relative motion.
+
+$\mathbf R$ is the separation of the cluster centers; $R=|\mathbf R|$. It is not the internal quark separation $r$ of Lecture 01.
+
+A **channel** specifies the retained internal states and their spin and orbital couplings. We display one channel; a physical calculation may couple several.
+
+::: {.takeaway}
+Choose the cluster states first. Projecting the many-body equation onto them produces an equation for the unknown relative-motion function.
+:::
+
+## What is a reduced radial wave?
+
+For a central single-channel example, separate direction and radius:
+
+$$\Psi_{Lm}(\mathbf R)=\frac{u_L(R)}{R}\,Y_{Lm}(\widehat{\mathbf R}).$$
+
+$L=0,1,2,\ldots$ is orbital angular momentum; $m=-L,\ldots,L$ is its projection. $Y_{Lm}$ is a normalized spherical harmonic and $\widehat{\mathbf R}$ is the direction of $\mathbf R$.
+
+For a bound state, $\int|\Psi|^2d^3R=\int_0^\infty|u_L|^2dR$.
+
+Regularity at the origin requires $u_L(0)=0$; nonsingular short-range dynamics give $u_L\sim R^{L+1}$.
+
+::: {.takeaway}
+$u_L$ is a reduced radial function. Its radial measure is $dR$, not $4\pi R^2dR$.
+:::
+
+## Energy fixes the exterior wavelength
+
+Let $\mu$ be the reduced mass of the two clusters and $E_{\mathrm{rel}}>0$ the kinetic energy above the channel threshold (the energy of separated clusters at rest).
+
+$$k=\frac{\sqrt{2\mu E_{\mathrm{rel}}}}{\hbar},\qquad
+u_L''(R)+\left[k^2-\frac{L(L+1)}{R^2}\right]u_L(R)=0$$
+
+outside the interaction region. Primes mean derivatives with respect to $R$.
+
+$k$ is the wave number, in inverse length. $\hbar^2L(L+1)/(2\mu R^2)$ is the centrifugal energy.
+
+In the widgets, lengths are measured in an arbitrary scale $\ell$: $R=R_{\mathrm{phys}}/\ell$ and $k=k_{\mathrm{phys}}\ell$. Displayed $R,k$ are dimensionless.
+
+::: {.small}
+The free exterior assumes no significant long-range interaction there. Coulomb scattering would require different exterior functions.
+:::
+
+## Fix the incoming and outgoing convention
+
+Use time dependence $e^{-iEt/\hbar}$. For $L=0$, $e^{-ikR}$ travels inward and $e^{ikR}$ travels outward.
+
+Our exterior convention is
+
+$$u_0(R)\longrightarrow i e^{-ikR}-iS_0 e^{ikR}.$$
+
+The incoming coefficient is fixed to $i$. $S_0$ is the dimensionless **S-matrix element** in this one-channel partial wave.
+
+For lossless elastic scattering, $|S_0|=1$, so $S_0=e^{2i\delta_0}$. The real angle $\delta_0$ is the **phase shift**, defined modulo $\pi$.
+
+::: {.small}
+Check: $S_0=1$ gives $u_0=2\sin(kR)$, the regular free wave. Scattering states are flux-normalized, not normalized by a finite integral of $|u|^2$ over all space.
+:::
+
+## What does unitarity check?
+
+For equal incoming and outgoing wave numbers, their flux magnitudes are proportional to $1$ and $|S_0|^2$.
+
+$|S_0|=1$ expresses conservation of probability in a lossless single elastic channel.
+
+With other open channels, flux can leave this channel: the full, flux-normalized S-matrix obeys $S^\dagger S=\mathbb I$, while an individual elastic element may have modulus below one.
+
+::: {.takeaway}
+Unitarity tests flux conservation. It does not prove that the interaction model or its numerical solution is accurate.
+:::
+
+## Match an interior and an exterior {.section-title}
+
+Part 2 · A basis function with the right boundary behavior
+
+## Give the interior a length scale
+
+Choose an unnormalized reduced radial basis function
+
+$$\chi_i^{(L)}(R)=R^{L+1}e^{-\nu_i R^2},\qquad \nu_i>0.$$
+
+$i$ labels the chosen width, while $L$ labels the orbital partial wave. In physical units, $\nu_i$ has units length⁻²; in the widgets it means $\nu_{i,\mathrm{phys}}\ell^2$.
+
+Differentiating $\log\chi_i$ gives the nonzero peak:
+
+$$R_{\mathrm{peak}}=\sqrt{\frac{L+1}{2\nu_i}}.$$
+
+::: {.takeaway}
+Larger $\nu_i$ makes the interior narrower. Larger $L$ suppresses it more strongly near the origin.
+:::
+
+## Try it: move the interior peak {.lab-slide}
+
+<div class="subtitle">Double ν, then change L from 0 to 2. Predict the peak-radius ratios before moving the controls.</div>
+<iframe class="widget" src="widget.html?mode=basis" title="Explore Gaussian interior basis shapes"></iframe>
+
+## The matching radius is a model choice
+
+$R_c$ is the radius at which we join an interior approximation to a free exterior.
+
+For one $L=0$ basis function, define
+
+$$\phi_i(R)=\begin{cases}
+\alpha_i R e^{-\nu_iR^2},&R<R_c,\\
+i e^{-ikR}-i s_i e^{ikR},&R>R_c.
+\end{cases}$$
+
+$\alpha_i$ is a generally complex interior multiplier. $s_i$ is the outgoing coefficient of this **basis function**, not yet the physical $S_0$.
+
+We impose continuity of $\phi_i$ and $d\phi_i/dR$ at $R_c$; no delta-function interaction is assumed at the join.
+
+## Solve the matching problem in two steps
+
+The interior logarithmic derivative at the boundary is
+
+$$d_i=\left.\frac{\chi_i'}{\chi_i}\right|_{R_c}=\frac1{R_c}-2\nu_iR_c.$$
+
+First require $\phi'_{i,\mathrm{out}}(R_c)=d_i\phi_{i,\mathrm{out}}(R_c)$:
+
+$$s_i=e^{-2ikR_c}\frac{d_i+ik}{d_i-ik}.$$
+
+Then continuity determines
+
+$$\alpha_i=\frac{i e^{-ikR_c}-is_i e^{ikR_c}}{R_c e^{-\nu_iR_c^2}}.$$
+
+For real $d_i$ and $k>0$, $|s_i|=1$: the numerator and denominator are complex conjugates.
+
+## Try it: inspect both sides of the join {.lab-slide}
+
+<div class="subtitle">Move ν, k, and R꜀. Check the joined wave, |s|, and the displayed half-phase arg(s)/2.</div>
+<iframe class="widget" src="widget.html?mode=match" title="Inspect continuity and the scattering matching coefficient"></iframe>
+
+## One numerical point makes the phase concrete
+
+Set $\nu=0.5$, $k=1$, and $R_c=1$. Then
+
+$$d=0,\qquad s=-e^{-2i}\simeq0.416147+0.909297i.$$
+
+On the principal argument branch $(-\pi,\pi]$,
+
+$$\tfrac12\arg s=\frac{\pi-2}{2}\simeq0.570796\ \text{rad}.$$
+
+Adding $\pi$ to this half-phase leaves $s$ unchanged. A jump in the displayed value can therefore be a branch effect.
+
+::: {.takeaway}
+This is the phase of a matched basis function. Only a solved scattering problem supplies the physical phase shift.
+:::
+
+## From matching to stationarity {.section-title}
+
+Part 3 · Preserve the incoming wave while varying the interior
+
+## Combine functions without changing the source
+
+Take $N+1$ matched functions, indexed $i=0,\ldots,N$:
+
+$$u_L(R)=\sum_{i=0}^N c_i\phi_i(R),\qquad \sum_{i=0}^N c_i=1.$$
+
+The coefficients $c_i$ can be complex. The sum constraint keeps the incoming amplitude fixed; it is **not** a probability-normalization condition.
+
+The trial outgoing coefficient is
+
+$$S_L^{\mathrm{trial}}=\sum_{i=0}^N c_i s_i.$$
+
+::: {.small}
+Here $N$ counts free coefficients, unlike Lecture 01 where it counted all retained functions. We keep the source appendix's indexing for this lecture.
+:::
+
+## Why matching alone is not enough
+
+Every $\phi_i$ has the correct boundary form, but none has been required to solve the interacting equation in the interior.
+
+Even if each $|s_i|=1$, a combination need not have unit modulus: $s_0=1$, $s_1=-1$, $c_0=c_1=1/2$ gives $S^{\mathrm{trial}}=0$.
+
+We need the **interaction kernel** to determine which combination is stationary.
+
+::: {.takeaway}
+Correct boundary behavior is an admissibility condition. It is not the dynamical equation.
+:::
+
+## Introduce the projected radial equation
+
+At fixed energy, the source appendix writes
+
+$$\mathcal L_Lu_L=\left[\frac{d^2}{dR^2}-\frac{L(L+1)}{R^2}+k^2\right]u_L(R)
++\int_0^\infty W^{(L)}(R,R')u_L(R')\,dR'=0.$$
+
+$\mathcal L_L$ is the residual operator: it gives zero for an exact solution.
+
+$W^{(L)}(R,R')$ is the projected interaction kernel. **Nonlocal** means that the equation at $R$ depends on the wavefunction at other radii $R'$.
+
+::: {.small}
+Mass factors and the interaction sign are absorbed into $W$ in this convention; $W$ is not a potential energy in GeV. The widgets do not calculate it. In coupled channels, $u$, $W$, and the S-matrix also carry channel indices.
+:::
+
+## A stationary scattering functional
+
+Define the bilinear residual integral and the corrected scattering functional:
+
+$$I[u]=\int_0^\infty u(R)\mathcal L_Lu(R)\,dR,\qquad
+J[u]=S_L^{\mathrm{trial}}+\frac{i}{2k}I[u].$$
+
+There is **no complex conjugation** in this particular functional. It differs from the Hermitian energy expectation in Lecture 01.
+
+At the exact solution, $I=0$ and $J=S_L$. For nearby admissible variations with fixed incoming wave, the appendix's boundary identity is
+
+$$\delta I=2ik\,\delta S_L\quad\Rightarrow\quad
+\delta J=\delta S_L+\frac{i}{2k}(2ik\,\delta S_L)=0.$$
+
+::: {.small}
+Here $\delta I$ and $\delta J$ mean infinitesimal variations, not phase shifts. The identity is evaluated at the exact solution for the source's reciprocal kernel and boundary convention.
+:::
+
+## A stationary point need not be a minimum
+
+For a bound-state energy, positive probability weights led to $\langle H\rangle\ge E_0$.
+
+For this complex bilinear scattering functional, there is no corresponding positive weighted-average argument. Stationarity means that the **first-order variation vanishes**.
+
+Evaluate $J$ at the stationary trial solution to estimate the S-matrix element; do not simply identify every basis coefficient $s_i$ with that estimate.
+
+::: {.small}
+Source convention: VRGM, Appendix F, pages 74–75.
+:::
+
+## Eliminate the incoming-wave constraint
+
+Write $c_0=1-\sum_{i=1}^N c_i$. The independent unknowns form $\mathbf c=(c_1,\ldots,c_N)^{\mathsf T}$.
+
+For the matched basis, define
+
+$$K_{ij}=\int_0^\infty\phi_i(R)\mathcal L_L\phi_j(R)\,dR.$$
+
+The source's stationary equations reduce to
+
+$$M_{ij}=K_{ij}-K_{i0}-K_{0j}+K_{00},\qquad b_i=K_{00}-K_{i0},$$
+
+$$M\mathbf c=\mathbf b,\qquad i,j=1,\ldots,N.$$
+
+::: {.small}
+$K$ has size $(N+1)\times(N+1)$; $M$ has size $N\times N$. These are bilinear scattering matrices, not Hermitian energy matrices. Recover $c_0$ after solving.
+:::
+
+::: {.notes}
+For the reciprocal kernel and these exterior conventions, integration by parts gives Kij − Kji = 2ik(sj − si). Differentiating J with c0 eliminated cancels the explicit derivative of the outgoing coefficient against this boundary term. The remaining equation is sum_j (Kij − K0j)cj = 0, including j=0, which produces M and b shown here. Thus one must not derive the physical equations by assuming K is Hermitian or by minimizing I alone. The symmetric diagonal numerical example is only an algebra exercise, not a claimed physical matched kernel.
+:::
+
+## Work one small system explicitly
+
+For the **illustrative** array $K=\operatorname{diag}(1,2,3)$ and $N=2$,
+
+$$M=\begin{pmatrix}3&1\\1&4\end{pmatrix},\qquad
+\mathbf b=\begin{pmatrix}1\\1\end{pmatrix}.$$
+
+Solving gives
+
+$$c_1=\frac3{11},\quad c_2=\frac2{11},\quad c_0=\frac6{11}.$$
+
+The residual $M\mathbf c-\mathbf b$ is zero, and the three coefficients sum to one.
+
+::: {.takeaway}
+These entries demonstrate constraint elimination. They are not integrals of a specified hadronic kernel and cannot provide a physical scattering prediction.
+:::
+
+## Try it: keep track of the free coefficients {.lab-slide}
+
+<div class="subtitle">Switch N = 1 ↔ 2. Reconstruct c₀ and verify both the linear equations and the incoming-wave constraint.</div>
+<iframe class="widget" src="widget.html?mode=system" title="Explore the constrained linear-system example"></iframe>
+
+## What would make this a physical calculation?
+
+::: {.three-col}
+::: {.rule}
+<h3>Specify the dynamics</h3>
+Choose cluster wavefunctions, channels, and a microscopic Hamiltonian. Derive the kernel in a consistent convention.
+:::
+::: {.rule .pink-rule}
+<h3>Control the boundary</h3>
+Choose $R_c$ beyond significant interaction tails. Match basis functions and check sensitivity to that choice.
+:::
+::: {.rule}
+<h3>Test convergence</h3>
+Vary basis widths and size, channels, kernel integration, and solver precision. Check applicable unitarity relations.
+:::
+:::
+
+::: {.takeaway}
+A small matrix residual verifies the linear solve. Stability under independent physical and numerical checks is a different requirement.
+:::
+
+## Calculate, then explain
+
+Work through [Exercise sheet 02](../../exercises/02-scattering.html): derive the Gaussian peak, match the wave, interpret its phase, and solve the constraint.
+
+Explain the differences between **$s_i$** (one basis function), **$S_L^{\mathrm{trial}}$** (a combination), and **$J[u]$** (the stationary estimate).
+
+Explain why **$\sum c_i=1$** fixes incoming amplitude, while **$\sum|c_i|^2=1$** was a bound-state normalization in an orthonormal basis.
+
+[Course index](../../index.html) · [Lecture 01](../01-variational-principle/index.html) · [Earlier full notes](notes.html)

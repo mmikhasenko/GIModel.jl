@@ -23,6 +23,12 @@ well enough to implement it.
 
 - C1: [computational discovery](https://github.com/mmikhasenko/GIModel.jl/releases/download/learning-sheets/C1_computational_discovery.pdf)
 
+**Interactive lectures**
+
+- [The variational technique and its extension to scattering](https://mmikhasenko.github.io/GIModel.jl/dev/lectures/index.html):
+  two slide lectures with live numerical widgets and two exercise sheets, a
+  companion to sheet 3. The sources are in `LearningTrack/interactive/`.
+
 Each sheet contains problems, worked solutions and short concept checks after
 the solutions. Problem statements give all inputs, conventions and the
 requested result, so a student can start without reading the solution.
