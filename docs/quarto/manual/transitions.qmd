@@ -272,7 +272,7 @@ r2 * 0.1973^2            # fm²
 
 ## What is not covered
 
-The operators above are the Godfrey–Isgur ones. The module does not implement
-quark-pair-creation (${}^3P_0$) decay models, emission of mesons other than
-pseudoscalars, weak hadronic or semileptonic transitions, or coupled-channel
-effects. See [Scope and limitations](@ref).
+The operators above are the Godfrey–Isgur ones, plus the ${}^3P_0$
+quark-pair-creation model [`PairCreation3P0`](@ref). The module does not
+implement weak hadronic or semileptonic transitions or coupled-channel effects.
+See [Scope and limitations](@ref).

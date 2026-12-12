@@ -41,6 +41,7 @@ const root = REPOSITORY_ROOT
     include("spin_algebra.jl")
     include("algebraic_decomposition.jl")
     include("pseudoscalar_emission.jl")
+    include("pair_creation.jl")
     include("observables.jl")
     include("annihilation.jl")
     include("isoscalar_currents.jl")
