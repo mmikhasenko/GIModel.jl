@@ -183,4 +183,4 @@ The dashed line is the ratio from the paper’s fit. A global fit of $g$ and $h$
 
 ## What this operator is, and is not
 
-The emitted pion is treated as an elementary field: its mass and flavor enter, but its wavefunction is not integrated. This is the Godfrey–Isgur emission model, not a quark-pair-creation (${}^3P_0$) model. It cannot describe decays that need a new quark pair, such as $a_1 \to K^*\bar K$ through $s\bar s$ creation, or decays into two non-pseudoscalar mesons. See [Scope and limitations](@ref).
+The emitted pion is treated as an elementary field: its mass and flavor enter, but its wavefunction is not integrated. This is the Godfrey–Isgur emission model, not a quark-pair-creation (${}^3P_0$) model. It cannot describe decays that need a new quark pair, such as $a_1 \to K^*\bar K$ through $s\bar s$ creation, or decays into two non-pseudoscalar mesons; [`PairCreation3P0`](@ref) covers those.

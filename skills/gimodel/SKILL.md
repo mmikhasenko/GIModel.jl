@@ -155,7 +155,10 @@ decay_width(TwoGluonChannel(), GluonicAnnihilation(mq, M -> alpha_s_q(M)), eta_c
   `superpose([uu, dd], [1, -1]; label, mass_GeV)`.
 - Kinematics use **model masses**. To evaluate at a measured mass, multiply the
   *amplitude* by `mass_correction_factor(...; target_mass | target_momentum)`.
-- Not implemented: ³P₀ pair creation, emission of non-pseudoscalar mesons, weak
+- `PairCreation3P0(mq; gamma)`: ³P₀ pair creation (Godfrey–Moats 2015 App. A)
+  on the solved waves of all three mesons. States need explicit `:u`/`:d`
+  flavors; `gamma = 0.4` is the usual ABS-normalized strength.
+- Not implemented: weak
   hadronic or semileptonic decays, coupled channels and threshold effects
   (X(3872)-like states), baryons, exotics. Say so; don't approximate.
 

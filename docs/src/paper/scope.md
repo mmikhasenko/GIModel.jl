@@ -21,10 +21,10 @@ purpose is to make clear which questions the package can answer.
 
 ## Not covered
 
-- **Other decay models.** There is no quark-pair-creation (``{}^3P_0``) model.
-  Decays that need a new quark pair (for example ``a_1 \to K^*\bar K``),
-  emission of mesons other than pseudoscalars, and hadronic or semileptonic
-  weak transitions are not implemented.
+- **Other decay models.** Decays that need a new quark pair (for example
+  ``a_1 \to K^*\bar K``) use the ``{}^3P_0`` pair-creation operator
+  `PairCreation3P0`, which is not part of the 1985 paper. Hadronic or
+  semileptonic weak transitions are not implemented.
 - **Coupled channels.** Mass shifts and mixing induced by decay channels
   (threshold effects, pole dressing) are not included. This matters for states
   near or above open-flavor thresholds, such as the ``X(3872)``.

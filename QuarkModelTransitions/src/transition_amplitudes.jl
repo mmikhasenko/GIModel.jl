@@ -818,7 +818,7 @@ The returned object records its normalization and contributions; use
 ## Final states
 
 [`PhysicalState`](@ref) for the daughter in photon emission,
-[`TwoMesonChannel`](@ref) for pseudoscalar emission,
+[`TwoMesonChannel`](@ref) for pseudoscalar emission and pair creation,
 [`Vacuum`](@ref) for a meson-current matrix element,
 [`TwoPhotonChannel`](@ref) for two-photon annihilation.
 For pseudoscalar emission, order the daughters as `(surviving, emitted)`;
@@ -827,7 +827,8 @@ the second must be a resolved elementary `0^-` state.
 ## Operators
 
 [`PhotonEmission`](@ref), [`PseudoscalarEmission`](@ref),
-[`LeptonicCurrent`](@ref), [`TwoPhotonAnnihilation`](@ref).
+[`PairCreation3P0`](@ref), [`LeptonicCurrent`](@ref),
+[`TwoPhotonAnnihilation`](@ref).
 [`GluonicAnnihilation`](@ref) supports only `decay_width`, not `matrix_element`.
 
 `PhotonEmission` returns a `RadiativeAmplitude`: M1 values are moments
@@ -838,6 +839,9 @@ The default constructor infers the multipole and flavor current from the states;
 `PseudoscalarEmission` returns a `TransitionAmplitude` with dimensionless
 Eq. (19) partial waves, compressed helicities, and coherent component terms.
 Its `g,h` couplings are additional phenomenological inputs supplied by the caller.
+
+`PairCreation3P0` returns a `TransitionAmplitude` with Jacob–Wick partial
+waves `M_LS` in GeV^-1/2 (Godfrey–Moats 2015, App. A).
 
 `LeptonicCurrent` and `TwoPhotonAnnihilation` return an
 `AnnihilationAmplitude`. Its `.value` is respectively a dimensionless GI
@@ -914,7 +918,7 @@ the input states; a closed native emission channel returns zero.
 ## Final states
 
 [`PhysicalState`](@ref) for photon emission, [`TwoMesonChannel`](@ref) for
-pseudoscalar emission, [`LeptonNeutrinoChannel`](@ref) for
+pseudoscalar emission and pair creation, [`LeptonNeutrinoChannel`](@ref) for
 pseudoscalar leptonic decay, [`MasslessLeptonPair`](@ref) for vector dilepton
 decay, [`TwoPhotonChannel`](@ref) for two photons, [`TwoGluonChannel`](@ref),
 [`ThreeGluonChannel`](@ref) for integrated gluonic rates.
@@ -922,8 +926,8 @@ decay, [`TwoPhotonChannel`](@ref) for two photons, [`TwoGluonChannel`](@ref),
 ## Operators
 
 [`PhotonEmission`](@ref), [`PseudoscalarEmission`](@ref),
-[`LeptonicCurrent`](@ref), [`TwoPhotonAnnihilation`](@ref),
-[`GluonicAnnihilation`](@ref).
+[`PairCreation3P0`](@ref), [`LeptonicCurrent`](@ref),
+[`TwoPhotonAnnihilation`](@ref), [`GluonicAnnihilation`](@ref).
 
 The final-state type must match the operator. `LeptonicCurrent(:P_P, ...)`
 requires a lepton-neutrino channel with an explicit CKM magnitude; vector
@@ -937,7 +941,8 @@ through the primitive `axial_tau_width`, in GeV.
 For a leptonic current use the three-argument form to specify a physical final
 channel: its `Vacuum()` matrix element is a current, not a decay width.
 
-Strong widths use the Eq. (C2) `RelativisticTwoBodyNormalization`. M1 moments are converted with photon
+Strong widths use the Eq. (C2) `RelativisticTwoBodyNormalization` for
+pseudoscalar emission and GM15 Eq. (A18) for pair creation. M1 moments are converted with photon
 phase space; E1/M2 amplitudes are squared. Two-photon amplitudes are squared
 and converted from GeV to MeV. Gluonic formulas expose integrated rates only.
 

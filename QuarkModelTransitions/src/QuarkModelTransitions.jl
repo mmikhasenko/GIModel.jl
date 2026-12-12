@@ -1,7 +1,8 @@
 module QuarkModelTransitions
 
 using ..GIModel
-using PartialWaveFunctions: CG
+using PartialWaveFunctions: CG, wignerd
+import QuadGK
 using Printf
 
 # Supported API. Undeclared implementation names are internal.
@@ -24,6 +25,7 @@ export PhysicalState,
     MasslessLeptonPair,
     AnnihilationTerm,
     PseudoscalarEmission,
+    PairCreation3P0,
     decay_width,
     charge_radius_squared,
     PhotonEmission,
@@ -44,6 +46,7 @@ include("annihilation_term.jl")
 include("annihilation_amplitude.jl")
 
 include("pseudoscalar_emission.jl")
+include("pair_creation.jl")
 
 # =============================================================================
 # Table VII annihilation widths: gluonic QQ̄ → gluons

@@ -147,11 +147,11 @@ function _validate_transition(
     ))
 end
 
-function _constituent_mass(operator::PseudoscalarEmission, flavor::Symbol)
+function _constituent_mass(operator::StrongDecayOperator, flavor::Symbol)
     canonical = flavor === :n ? :q : flavor
     key = String(canonical)
     haskey(operator.quark_masses, key) || throw(ArgumentError(
-        "PseudoscalarEmission has no constituent mass for flavor :$flavor",
+        "$(nameof(typeof(operator))) has no constituent mass for flavor :$flavor",
     ))
     return operator.quark_masses[key]
 end

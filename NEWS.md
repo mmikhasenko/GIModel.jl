@@ -1,5 +1,20 @@
 # News
 
+## v0.6.0 (unreleased)
+
+### Added
+
+- **`PairCreation3P0`: ³P₀ quark-pair-creation decays** `A → B + C`, following
+  Godfrey–Moats 2015 (arXiv:1507.00024), Appendix A. Unlike
+  `PseudoscalarEmission`, it integrates the radial waves of all three mesons
+  and covers decays that need a created pair or have two non-pseudoscalar
+  daughters. It takes `physical_state` inputs through `matrix_element` and
+  `decay_width` and returns Jacob–Wick partial waves `M_LS`. `gamma` is in the
+  Ackleh–Barnes–Swanson normalization (0.4 is the usual value). Tests check the
+  ABS and Barnes–Close–Page–Swanson closed forms to 1e-9 and reproduce
+  published widths and amplitudes from ABS 1996, Barnes–Black–Page 2003,
+  Barnes–Godfrey–Swanson 2005 and Godfrey–Moore–Swanson 2016.
+
 ## v0.5.0 (2026-12-12)
 
 **First release whose defaults depart from GI 1985.** To keep the 1985

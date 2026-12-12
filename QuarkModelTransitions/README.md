@@ -86,7 +86,7 @@ The emitted pion is treated as an elementary field by `PseudoscalarEmission`.
 Its mass and flavor components enter; the radial integrals involve the parent
 and surviving daughter. Using calculated GI waves improves those inputs within
 this emission model; it does not turn the operator into a three-meson
-pair-creation calculation.
+pair-creation calculation. That calculation is `PairCreation3P0`.
 
 ## Optional: assumed oscillator waves
 
@@ -233,12 +233,12 @@ Paper-reproduction scripts may supply a package-internal resolved current for
 legacy coarse flavor states. Such row-specific information belongs to the
 paper audit and is not part of the ordinary transition API.
 
-It cannot yet compute general quark-pair-creation decays (for example
-`a1 -> K* Kbar` through `s sbar` creation), emission of a vector, scalar,
-axial, or tensor meson, general hadronic or semileptonic weak transitions, or
-continuum-induced mixing/coupled-channel pole dressing. In particular,
-`PseudoscalarEmission` is an elementary one-pseudoscalar emission operator,
-not a `3P0` pair-creation model.
+`PseudoscalarEmission` is an elementary one-pseudoscalar emission operator.
+Decays that need a created quark pair (for example `a1 -> K* Kbar`) or two
+non-pseudoscalar daughters use `PairCreation3P0`, the ³P₀ model of
+Godfrey–Moats 2015 (arXiv:1507.00024, App. A) evaluated on the waves of all
+three mesons; its docstring lists the conventions. The module does not compute
+weak hadronic or semileptonic transitions or coupled-channel pole dressing.
 
 `PseudoscalarEmission(g,h,masses)` evaluates GI Eq. (19) end to end. It derives
 sparse flavor and spin contractions, recouples the spectroscopic states,
@@ -297,7 +297,7 @@ numerical controls. GIPaper owns the table-specific reference data.
 
 ## Public API and migration
 
-The 21 supported names cover states and final channels, concrete operators,
+The supported names cover states and final channels, concrete operators,
 `AnnihilationTerm` flavor coefficients, `PartialWave`, `partial_waves`,
 `matrix_element`, `decay_width`, `mass_correction_factor`, and
 `charge_radius_squared`. All are exported.

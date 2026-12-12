@@ -12,6 +12,7 @@ required keyword; unsupported keywords are errors, not silently ignored.
 | [`LeptonicCurrent`](@ref), [`TwoPhotonAnnihilation`](@ref) | `target_mass` (GeV) | Numerical current/amplitude |
 | [`PhotonEmission`](@ref) | `target_momentum` (GeV) | `result.value` |
 | [`PseudoscalarEmission`](@ref) | `target_momentum` (GeV), `partial_wave` | `result[partial_wave]` |
+| [`PairCreation3P0`](@ref) | `target_momentum` (GeV), `partial_wave` | `result[partial_wave]` |
 | [`GluonicAnnihilation`](@ref) | `target_mass` (GeV) | Width, since no matrix element is defined |
 
 Emission corrections may reevaluate momentum-dependent integrals. A ratio is

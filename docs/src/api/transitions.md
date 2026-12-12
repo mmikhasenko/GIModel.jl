@@ -29,6 +29,7 @@ MasslessLeptonPair
 PhotonEmission
 MultipolePhotonEmission
 PseudoscalarEmission
+PairCreation3P0
 LeptonicCurrent
 TwoPhotonAnnihilation
 GluonicAnnihilation
