@@ -124,30 +124,12 @@ algorithms. The changes in each release are recorded in [NEWS](NEWS.md).
 
 ## Beyond the 1985 paper
 
-The strong-decay tables in the paper use an analytic SU(6), single-oscillator
-approximation: every meson is one harmonic-oscillator function with
-`beta = 0.40 GeV`, which turns each amplitude into a closed-form expression.
-`QuarkModelTransitions` applies the underlying Eq. (19) operator
-`g σ·q + h σ·p'` directly between resolved physical meson wavefunctions. It
-retains radial nodes, state-dependent length scales, coherent
-spectroscopic/flavor mixing, and the solver-native HO or FD representation; it
-returns helicities, all allowed partial waves, and an Eq. (C2) width.
-
-The paper's approximation is the limit of this calculation with a one-function
-oscillator basis at fixed `beta` (`central_spectrum` with
-`OscillatorSolver(nbasis = 1, beta_grid = [0.40], converge = false)`). The
-analytic model, with the further simplifications behind the paper's numeric
-column, is a separate model in GIPaper; its tests check that it agrees with the
-native calculation in that limit.
-
-Transition calculations use `matrix_element(final, operator, initial)` and
-`decay_width`, with masses and momenta derived from the GIModel states.
-`mass_correction_factor` provides separate comparisons at another external mass
-or momentum while holding the waves fixed. The
-[transition guide](QuarkModelTransitions/README.md) covers photon and strong
-emission, leptonic currents, annihilation, units, and correction factors.
-
-An unmerged study, archived as tag [`archive/a-class-universality`](https://github.com/mmikhasenko/GIModel.jl/tree/363fc54/GIPaper/docs/a_class_universality), tests whether the single Table IV amplitude `A = (g + h/4)β` shared by seven transitions survives with realistic wavefunctions across five flavor sectors.
+The paper's strong-decay tables use one oscillator function per meson with
+`beta = 0.40 GeV`. `QuarkModelTransitions` evaluates the decay operators on the
+solved wavefunctions instead, with all partial waves and coherent mixing; the
+paper's tables are the one-function limit of that calculation, checked in
+GIPaper. See [Strong decays beyond the paper](https://mmikhasenko.github.io/GIModel.jl/dev/tutorials/strong_decays)
+and the [transition guide](QuarkModelTransitions/README.md).
 
 ## Data
 

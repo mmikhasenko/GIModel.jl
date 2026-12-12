@@ -1,5 +1,26 @@
 # News
 
+## v0.6.0 (unreleased)
+
+### Breaking
+
+- Internal names are no longer exported; use them as `GIModel.name`:
+  stage types (`CentralPotentialPath`, `MomentumIntegralSmearing`,
+  `SectorComputation`), mixing internals (`AntisymmetricSpinOrbit`,
+  `TensorMixing`, `IsoscalarAnnihilation`, `same_j_mixing`,
+  `tensor_mixing_components`, `isoscalar_annihilation_block`,
+  `isoscalar_general_s1_solution`, `pseudoscalar_annihilation_basis_input`,
+  `fix_annihilation_phase`, `fix_annihilation_phase!`), fine-structure kernels
+  (`fine_structure_grid_operator`, `fine_structure_radial_kernels`,
+  `radial_cross_expect_udr`), momentum-wave types (`MomentumWave`,
+  `MeshMomentumWave`, `OscillatorMomentumWave`, `mock_momentum_wave`) and
+  `physical_transition_amplitude`.
+
+### Changed
+
+- The working notes in `docs/*.md` were removed; their current content is in
+  the documentation site.
+
 ## v0.5.0 (2026-12-12)
 
 **First release whose defaults depart from GI 1985.** To keep the 1985

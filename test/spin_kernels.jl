@@ -167,8 +167,8 @@ end
     masses = ConstituentMasses(mq["q"], mq["c"])
     swapped = ConstituentMasses(mq["c"], mq["q"])
     for r in (0.05, 0.4, 1.5, 4.0)
-        k = fine_structure_radial_kernels(params, masses, r)
-        ks = fine_structure_radial_kernels(params, swapped, r)
+        k = GIModel.fine_structure_radial_kernels(params, masses, r)
+        ks = GIModel.fine_structure_radial_kernels(params, swapped, r)
         @test all(isfinite, values(k))
         @test k.vector_11 == ks.vector_22
         @test k.vector_22 == ks.vector_11

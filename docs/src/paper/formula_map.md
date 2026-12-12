@@ -19,7 +19,7 @@ Paths are relative to the repository root.
 | Eq. (A9) | smearing width ``\sigma_{12}(m_1, m_2)`` | [`contact_smearing_sigma`](@ref) |
 | Eqs. (A12)–(A14) | closed-form smeared ``\tilde G``, ``\tilde S``, ``\tau_k`` | `smeared_coulomb_G_closed`, `smeared_confinement_S_closed` (`src/smearing_appendix_a.jl`) |
 | after Eq. (A14) | momentum factors ``A(p)\tilde G A(p)`` and ``(m_1m_2/E_1E_2)^{1/2+\epsilon_i}`` | `appendix_a_momentum_sandwich_matrix` (`src/hamiltonian.jl`) for the central term; [`RelativisticFactors`](@ref) holds the ``\epsilon_i`` and switches |
-| Eq. (A15) | contact, vector spin-orbit and tensor operators | `smeared_contact_kernel` (`src/contact_hyperfine.jl`); [`fine_structure_radial_kernels`](@ref) and the shared angular assembly in `src/spin_fine_structure.jl` |
+| Eq. (A15) | contact, vector spin-orbit and tensor operators | `smeared_contact_kernel` (`src/contact_hyperfine.jl`); [`fine_structure_radial_kernels`](@ref GIModel.fine_structure_radial_kernels) and the shared angular assembly in `src/spin_fine_structure.jl` |
 | Eq. (A16) | scalar (Thomas) spin-orbit operator | same as (A15), `scalar_11` and `scalar_22` kernels |
 | Eq. (A17) | ``\langle i\vert f(p)g(r)\vert j\rangle = \sum_n \langle i\vert f(p)\vert n\rangle\langle n\vert g(r)\vert j\rangle`` | [`ho_operator_matrix`](@ref), [`ho_p2_matrix`](@ref), [`ho_r2_matrix`](@ref); the variational ``\beta`` and basis refinement in [`OscillatorSolver`](@ref) |
 
@@ -43,9 +43,9 @@ and mass algebra; they differ only in how radial matrices are represented.
 
 | paper | content | implementation |
 |---|---|---|
-| text near Eq. (14) | tensor ``L = J\pm1`` mixing | [`tensor_mixing_components`](@ref), [`TensorMixing`](@ref) |
-| text near Eq. (14) | antisymmetric spin-orbit ``{}^1L_J``–``{}^3L_J`` mixing | [`spin_orbit_mixing_components`](@ref), [`AntisymmetricSpinOrbit`](@ref) |
-| Eq. (16) | general annihilation matrix element | `isoscalar_general_annihilation_solution` (`src/pseudoscalar_annihilation.jl`), [`isoscalar_annihilation_block`](@ref) |
+| text near Eq. (14) | tensor ``L = J\pm1`` mixing | [`tensor_mixing_components`](@ref GIModel.tensor_mixing_components), [`TensorMixing`](@ref GIModel.TensorMixing) |
+| text near Eq. (14) | antisymmetric spin-orbit ``{}^1L_J``–``{}^3L_J`` mixing | [`spin_orbit_mixing_components`](@ref), [`AntisymmetricSpinOrbit`](@ref GIModel.AntisymmetricSpinOrbit) |
+| Eq. (16) | general annihilation matrix element | `isoscalar_general_annihilation_solution` (`src/pseudoscalar_annihilation.jl`), [`isoscalar_annihilation_block`](@ref GIModel.isoscalar_annihilation_block) |
 | Eq. (17) | smeared wavefunction at the origin ``S_L(\Psi)`` | `_sL_smearing_factor` (`src/pseudoscalar_annihilation.jl`), from the momentum-space wave |
 | Eq. (18a) | pseudoscalar `P1` amplitude | [`PaperP1Annihilation`](@ref) |
 | Eq. (18b) | pseudoscalar `P2` amplitude, solved as a mass-dependent fixed point | [`PaperP2Annihilation`](@ref) |

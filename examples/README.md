@@ -14,7 +14,7 @@ activates its own environment, so there is no setup step.
 
 One caveat on "public API only": `chi_c_annihilation_widths.jl` calls
 `GIModel.radial_grid`, which is not exported even though the exported
-`fine_structure_grid_operator` needs a mesh from it. That is an API gap, not an
+`GIModel.fine_structure_grid_operator` needs a mesh from it. That is an API gap, not an
 example reaching past the front door.
 
 ## `adaptive_ho_refinement.jl` — how an HO answer earns its certificate
@@ -182,7 +182,7 @@ A   = two_photon_amplitude(:P2, wave, mc, M, 4/9)            # Table VII(b)
 Points worth copying:
 
 * **Each `³P_J` is its own solve.** The J-dependence enters through
-  `fine_structure_grid_operator`, and the resulting wave — not just a spin
+  `GIModel.fine_structure_grid_operator`, and the resulting wave — not just a spin
   factor — is what the annihilation observable sees. Using one central P-wave
   for all three J would silently lock every ratio to its spin algebra.
 * **Amplitudes, not widths, are the natural output.**
