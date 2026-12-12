@@ -38,7 +38,6 @@ Coulomb1DSmearing
 AppendixASmearing3D
 AppendixADerivativeG
 central_potential_method
-CentralPotentialPath
 central_potential_path
 central_potential_values
 ```
@@ -95,15 +94,10 @@ parameters
 ```@docs
 StateMixing
 MixingMechanism
-AntisymmetricSpinOrbit
-TensorMixing
-IsoscalarAnnihilation
 MixingBlock
 MixingResult
 diagonalize_mixing_block
-same_j_mixing
 spin_orbit_mixing_components
-tensor_mixing_components
 ```
 
 ## Annihilation mixing
@@ -116,16 +110,10 @@ add_isoscalar_annihilation
 PaperP1Annihilation
 PaperP2Annihilation
 CalibratedP1Annihilation
-MomentumIntegralSmearing
-isoscalar_annihilation_block
 pseudoscalar_annihilation_block
 annihilation_basis_input
-pseudoscalar_annihilation_basis_input
-fix_annihilation_phase
-fix_annihilation_phase!
 isoscalar_pseudoscalar_annihilation_solution
 isoscalar_general_annihilation_solution
-isoscalar_general_s1_solution
 ```
 
 ## Solver types
@@ -143,7 +131,6 @@ channel_solution
 fixed_channel_solution
 ChannelRadialSolution
 RadialChannelKey
-SectorComputation
 solve_sector
 resummed_channel_solution
 contact_hyperfine_nonperturbative_states
@@ -160,21 +147,16 @@ MeshWave
 radial_wave
 physical_components
 physical_state_amplitude
-physical_transition_amplitude
 sample_wave
 wave_norm
 radial_expect
 radial_overlap
 radial_derivative_overlap
 wave_mean_squares
-MomentumWave
-OscillatorMomentumWave
-MeshMomentumWave
 momentum_wave
 momentum_expect
 momentum_overlap
 momentum_functional
-mock_momentum_wave
 ```
 
 ## Potentials and spin operators
@@ -191,9 +173,6 @@ tensor_triplet_LJ
 tensor_triplet_offdiag_sameJ
 fine_structure_split
 fine_structure_components
-fine_structure_radial_kernels
-fine_structure_grid_operator
-radial_cross_expect_udr
 ho_p2_matrix
 ho_r2_matrix
 ho_operator_matrix
@@ -201,10 +180,31 @@ ho_operator_matrix
 
 ## Internal names referenced above
 
-These functions are not exported. They appear here because exported docstrings
-refer to them.
+These names are not exported; use them as `GIModel.name`. They appear here
+because other pages and docstrings refer to them.
 
 ```@docs
+GIModel.CentralPotentialPath
+GIModel.MomentumIntegralSmearing
+GIModel.AntisymmetricSpinOrbit
+GIModel.TensorMixing
+GIModel.SectorComputation
+GIModel.fine_structure_grid_operator
+GIModel.fine_structure_radial_kernels
+GIModel.radial_cross_expect_udr
+GIModel.same_j_mixing
+GIModel.tensor_mixing_components
+GIModel.IsoscalarAnnihilation
+GIModel.isoscalar_annihilation_block
+GIModel.isoscalar_general_s1_solution
+GIModel.pseudoscalar_annihilation_basis_input
+GIModel.fix_annihilation_phase
+GIModel.fix_annihilation_phase!
+GIModel.MomentumWave
+GIModel.MeshMomentumWave
+GIModel.OscillatorMomentumWave
+GIModel.mock_momentum_wave
+GIModel.physical_transition_amplitude
 GIModel.contact_hyperfine_shift
 GIModel.fine_structure_grid_matrices
 GIModel.ho_fine_structure_matrices

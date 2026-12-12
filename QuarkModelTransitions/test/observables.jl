@@ -108,7 +108,7 @@ end
     u_pi = phase!(v1[:, 1] ./ sqrt(h)); u_rho = phase!(v3[:, 1] ./ sqrt(h))
     w_pi = MeshWave(u_pi, r); w_rho = MeshWave(u_rho, r)
 
-    mw_pi = mock_momentum_wave(w_pi, 0); mw_rho = mock_momentum_wave(w_rho, 0)
+    mw_pi = GIModel.mock_momentum_wave(w_pi, 0); mw_rho = GIModel.mock_momentum_wave(w_rho, 0)
     # momentum wave normalized ∫p²Φ²dp=1; mock mass ≥ 2m and finite
     @test isapprox(sum(0.5 * (mw_pi.p[2:end] .^ 2 .* mw_pi.phi[2:end] .^ 2 .+
                               mw_pi.p[1:end-1] .^ 2 .* mw_pi.phi[1:end-1] .^ 2) .*

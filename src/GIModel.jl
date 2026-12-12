@@ -17,8 +17,7 @@ export orbital_angular_momentum, orbital_label
 export ConstituentMasses, reduced_mass, FineStructureMultiplet
 export RadialWave, MeshWave, OscillatorWave, sample_wave, convergence
 export radial_expect, radial_overlap, radial_derivative_overlap, wave_norm
-export MomentumWave, MeshMomentumWave, OscillatorMomentumWave,
-    momentum_wave, momentum_expect, momentum_overlap, momentum_functional,
+export momentum_wave, momentum_expect, momentum_overlap, momentum_functional,
     wave_mean_squares
 include("model_objects.jl")
 
@@ -48,7 +47,7 @@ export RadialSolver, FiniteDifferenceSolver, OscillatorSolver, SpinTerms,
 include("solver_options.jl")
 
 export RadialChannelKey, OscillatorConvergence, ChannelRadialSolution,
-    SectorComputation, solve_sector
+    solve_sector
 include("sector_solver.jl")
 
 export AbstractQuark, LightQuark, StrangeQuark, HeavyQuark
@@ -85,9 +84,6 @@ export spin_dot, contact_smearing_sigma, resummed_channel_solution,
 include("contact_hyperfine.jl")
 
 export MixingMechanism,
-    AntisymmetricSpinOrbit,
-    TensorMixing,
-    IsoscalarAnnihilation,
     BasisState,
     MixingBlock,
     MixingResult,
@@ -97,37 +93,27 @@ include("state_mixing.jl")
 export CalibratedP1Annihilation,
     PaperP1Annihilation,
     PaperP2Annihilation,
-    MomentumIntegralSmearing,
-    pseudoscalar_annihilation_basis_input,
-    fix_annihilation_phase!,
     isoscalar_pseudoscalar_annihilation_solution,
-    isoscalar_general_annihilation_solution,
-    isoscalar_general_s1_solution
+    isoscalar_general_annihilation_solution
 include("pseudoscalar_annihilation.jl")
 
 export fine_structure_split,
     fine_structure_components,
-    fine_structure_radial_kernels,
-    fine_structure_grid_operator,
     spin_orbit_mixing_components,
-    tensor_mixing_components,
-    same_j_mixing,
     LdotS,
     tensor_triplet_LJ,
-    tensor_triplet_offdiag_sameJ,
-    radial_cross_expect_udr
+    tensor_triplet_offdiag_sameJ
 include("spin_fine_structure.jl")
 
 export fixed_channel_solution
 include("fixed_channel_solver.jl")
 
-export CentralPotentialPath, central_potential_path
+export central_potential_path
 include("appendix_a_status.jl")
 
 export radial_wave,
     physical_components,
     physical_state_amplitude,
-    physical_transition_amplitude,
     spectrum_levels,
     StateMixing,
     CentralState,
@@ -145,13 +131,10 @@ export radial_wave,
     parameters
 include("spectrum.jl")
 
-export annihilation_basis_input, fix_annihilation_phase,
-    isoscalar_annihilation_block, pseudoscalar_annihilation_block,
+export annihilation_basis_input, pseudoscalar_annihilation_block,
     add_isoscalar_annihilation, compute_isoscalar_spectrum
 include("flavor_mixing.jl")
 
-# Generic wave transforms stay independent of transition operators.
-export mock_momentum_wave
 include("momentum_waves.jl")
 
 # Transition operators share this package's environment while keeping their own namespace.

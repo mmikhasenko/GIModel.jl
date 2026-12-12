@@ -44,8 +44,8 @@ mesh on a solution.
 |---|---|---|
 | [`MeshWave`](@ref) | finite differences | samples `u`, radii `r`, spacing `h` |
 | [`OscillatorWave`](@ref) | oscillator basis | `L`, `beta`, `coefficients` |
-| [`MeshMomentumWave`](@ref) | `momentum_wave` of a mesh wave | `p`, `phi` |
-| [`OscillatorMomentumWave`](@ref) | `momentum_wave` of an oscillator wave | exact view of its source |
+| [`MeshMomentumWave`](@ref GIModel.MeshMomentumWave) | `momentum_wave` of a mesh wave | `p`, `phi` |
+| [`OscillatorMomentumWave`](@ref GIModel.OscillatorMomentumWave) | `momentum_wave` of an oscillator wave | exact view of its source |
 
 Shared operations: [`wave_norm`](@ref), [`radial_expect`](@ref),
 [`radial_overlap`](@ref), [`momentum_wave`](@ref), [`momentum_expect`](@ref),
@@ -75,7 +75,7 @@ flowchart TD
 
 - `compute_spectrum` is exactly `fixed_spectrum` followed by
   `add_intra_meson_mixing`. Each fixed sector is solved once and cached in the
-  spectrum's [`SectorComputation`](@ref).
+  spectrum's [`SectorComputation`](@ref GIModel.SectorComputation).
 - The reported contributions are expectation values in the same eigenstate
   and sum to its eigenvalue.
 - All mixing, spectroscopic or flavor, goes through [`MixingBlock`](@ref),
@@ -127,6 +127,15 @@ flowchart TD
    fallback.
 6. One operator definition serves both the Hamiltonian and the reported
    contribution, and both solvers share the angular and mass algebra.
+
+### Spin operators
+
+`ContactHyperfine` owns the smeared kernel, the spin and mass coefficient and
+the momentum prescription; `contact_matrix` represents it on an FD grid or in an
+HO basis for the sector's actual `L`, with no S-wave restriction. Diagonal
+spin-orbit and tensor terms share one algebra between matrix assembly and the
+reported contributions. Their zeros for `L = 0` and spin singlets come from the
+angular matrix elements, so off-diagonal tensor S–D mixing stays allowed.
 
 ## Reviewing a state-dependent branch
 

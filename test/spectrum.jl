@@ -1,7 +1,7 @@
 @testset "Isoscalar coherence factor is stated, not string-matched" begin
     r = collect(range(0.05, 6.0; length = 64))
     wave = MeshWave(exp.(-r), r)
-    mk(label, coh) = pseudoscalar_annihilation_basis_input(
+    mk(label, coh) = GIModel.pseudoscalar_annihilation_basis_input(
         BasisState(1, "S", 1, 0; label = label), 0.22, 0.9, wave;
         isoscalar_coherent = coh)
 
@@ -16,7 +16,7 @@
     @test GIModel._flavor_coherence_factor(mk("1 snsn", false)) == 1.0
     @test GIModel._flavor_coherence_factor(mk("1 cc", true)) ≈ sqrt(2)
 
-    @test_throws UndefKeywordError pseudoscalar_annihilation_basis_input(
+    @test_throws UndefKeywordError GIModel.pseudoscalar_annihilation_basis_input(
         BasisState(1, "S", 1, 0; label = "1 ns"), 0.22, 0.9, wave)
 end
 
@@ -115,7 +115,7 @@ end
     @test length(annihilation_input.radial_components) == 2
     @test all(isfinite(first(component)) for component in annihilation_input.radial_components)
     @test isfinite(GIModel._sL_smearing_factor(
-        MomentumIntegralSmearing(120), annihilation_input, 0,
+        GIModel.MomentumIntegralSmearing(120), annihilation_input, 0,
     ))
     # lookup by quantum numbers
     s = spectrum_state(spec, 1, "P", 3, 2)
@@ -226,7 +226,7 @@ end
         solver = FiniteDifferenceSolver(ngrid = 120, rmax = 12.0),
         terms = SpinTerms(fine_structure = false),
     )
-    block = isoscalar_annihilation_block(params, nn3, ss3, s1;
+    block = GIModel.isoscalar_annihilation_block(params, nn3, ss3, s1;
         amplitude_A = params.annihilation.s1_A)
     @test length(block.masses) == 2
     @test all(isfinite, block.masses)
@@ -309,7 +309,7 @@ end
         component.coefficient * weights[component.basis] for
         component in p1_components
     )
-    @test physical_transition_amplitude(p1_final, p1_state, p1_state) do left, right
+    @test GIModel.physical_transition_amplitude(p1_final, p1_state, p1_state) do left, right
         left.basis.flavors == right.basis.flavors ?
         radial_overlap(left.wave, right.wave, _ -> 1.0) : 0.0
     end ≈ 1.0 atol = 1e-10
@@ -350,7 +350,7 @@ end
     p_level = BasisState(1, "P", 3, 2)
     nnP = compute_spectrum(params, Meson(mq, :q, :q); levels = [p_level], solver = solver)
     ssP = compute_spectrum(params, Meson(mq, :s, :s); levels = [p_level], solver = solver)
-    p_block = isoscalar_annihilation_block(
+    p_block = GIModel.isoscalar_annihilation_block(
         params, nnP, ssP, p_level; amplitude_A = params.annihilation.a_3p2,
     )
     @test all(basis.L_label == "P" for basis in p_block.block.basis)

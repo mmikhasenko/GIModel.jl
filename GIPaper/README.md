@@ -78,7 +78,10 @@ amplitude = decay_amplitude(model, rho, 0.362)  # MeV^(1/2); width = abs2(amplit
 
 ## Data and prescriptions
 
-Paper numbers and their qualifiers live in the data files. Table-specific
+Paper numbers and their qualifiers live in the data files. Each reference row
+names its `quark_content` (`c cbar`, or `c ubar; c dbar` for a heavy-light
+doublet); `reference_meson` resolves it into a GIModel `Meson` and fails on
+unknown or ambiguous content. Table-specific
 calibration and mixing choices live in `data/table_policy.toml`. Model
 parameters come from `GIModel.default_parameters_path()`; the transcribed
 Table II file records the paper, not a separate solver configuration.

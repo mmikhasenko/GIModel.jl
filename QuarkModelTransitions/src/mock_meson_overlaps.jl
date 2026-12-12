@@ -29,7 +29,7 @@ mw = momentum_wave(wave, 0)
 
 - `m1_transition_moment` — assemble a moment in nuclear magnetons.
 """
-mock_mean_energy(mw::MomentumWave, m::Real) =
+mock_mean_energy(mw::GIModel.MomentumWave, m::Real) =
     momentum_expect(mw, p -> sqrt(float(m)^2 + p^2))
 
 """
@@ -49,7 +49,7 @@ mw = momentum_wave(wave, 0)
 
 - `m1_transition_moment` — assemble a moment in nuclear magnetons.
 """
-mock_wave_mass(mw::MomentumWave, m1::Real, m2::Real) =
+mock_wave_mass(mw::GIModel.MomentumWave, m1::Real, m2::Real) =
     mock_mean_energy(mw, m1) + mock_mean_energy(mw, m2)
 
 """
@@ -75,7 +75,7 @@ mass = QMT.mock_wave_mass(mw, 1.628, 1.628)
 
 - `m1_transition_moment` — assemble a moment in nuclear magnetons.
 """
-function mock_meson_overlap(mwx::MomentumWave, mwy::MomentumWave, m_emit::Real;
+function mock_meson_overlap(mwx::GIModel.MomentumWave, mwy::GIModel.MomentumWave, m_emit::Real;
                             Mx::Real, My::Real, exponent::Real = ELECTROMAGNETIC_DEFAULTS.magnetic_exponent)
     m = float(m_emit)
     pref = sqrt(4 * Mx * My) / (Mx + My)
@@ -201,8 +201,8 @@ moment = QMT.m1_transition_moment(mw, mw, 1.628, 1.628, [(4/3, 1.628)])
 - `photon_recoil_form_factor` — optional Gaussian recoil factor.
 """
 function m1_transition_moment(
-    singlet::MomentumWave,
-    triplet::MomentumWave,
+    singlet::GIModel.MomentumWave,
+    triplet::GIModel.MomentumWave,
     m1_GeV::Real,
     m2_GeV::Real,
     terms,
@@ -251,9 +251,9 @@ amp = QMT.e1_transition_amplitude(wave, mw, pw, momentum_wave(pw, 1), 1.628, q -
 """
 function e1_transition_amplitude(
     wave_S::RadialWave,
-    mom_S::MomentumWave,
+    mom_S::GIModel.MomentumWave,
     wave_P::RadialWave,
-    mom_P::MomentumWave,
+    mom_P::GIModel.MomentumWave,
     m_i::Real,
     coeff_of_q,
     M_parent_GeV::Real,

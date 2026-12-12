@@ -101,7 +101,7 @@
     # --- momentum space is its own noun, with a linear and a quadratic operation.
     # --- momentum_expect is quadratic in Phi, momentum_functional is linear;
     # --- conflating them is a whole class of factor-of-Phi bug.
-    @test MeshMomentumWave <: MomentumWave
+    @test GIModel.MeshMomentumWave <: GIModel.MomentumWave
     mc = mq["c"]
     solq = channel_solution(params, ConstituentMasses(mc, mc), 0; nlevels = 1)
     wq = radial_wave(solq, 1)
@@ -113,7 +113,7 @@
     @test isapprox(momentum_expect(mwq, p -> 3.0), 3 * momentum_expect(mwq, p -> 1.0); rtol = 1e-12)
     @test isapprox(momentum_functional(mwq, p -> 3.0), 3 * momentum_functional(mwq, p -> 1.0); rtol = 1e-12)
     # the functional scales linearly in Phi, the expectation quadratically
-    scaled = MeshMomentumWave(mwq.p, 2 .* mwq.phi)
+    scaled = GIModel.MeshMomentumWave(mwq.p, 2 .* mwq.phi)
     @test isapprox(momentum_functional(scaled, p -> 1.0), 2 * momentum_functional(mwq, p -> 1.0); rtol = 1e-12)
     @test isapprox(momentum_expect(scaled, p -> 1.0), 4 * momentum_expect(mwq, p -> 1.0); rtol = 1e-12)
 

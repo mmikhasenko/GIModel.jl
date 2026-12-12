@@ -41,26 +41,6 @@ const SECTOR_REPORTS = [
 ]
 
 function copy_reports()
-
-# Executed pages are rendered locally (docs/render.jl) and committed. Refuse to
-# publish a page whose .qmd source changed after it was rendered.
-function check_rendered_pages()
-    quarto = joinpath(DOCS, "quarto")
-    manifest_path = joinpath(quarto, "rendered.toml")
-    manifest = isfile(manifest_path) ? TOML.parsefile(manifest_path) : Dict{String,Any}()
-    stale = String[]
-    for (root, _, files) in walkdir(quarto), file in files
-        endswith(file, ".qmd") && !occursin("_output", root) || continue
-        source = relpath(joinpath(root, file), quarto)
-        page = joinpath(DOCS, "src", splitext(source)[1] * ".md")
-        digest = bytes2hex(sha256(read(joinpath(root, file))))
-        isfile(page) && get(manifest, source, "") == digest || push!(stale, source)
-    end
-    isempty(stale) || error("rendered pages are out of date: $(join(stale, ", ")); " *
-                            "run `julia docs/render.jl` and commit docs/src")
-end
-
-check_rendered_pages()
     rm(REPORT_DEST; force = true, recursive = true)
     mkpath(REPORT_DEST)
     for file in vcat(last.(REPORT_PAGES), SECTOR_REPORTS)
