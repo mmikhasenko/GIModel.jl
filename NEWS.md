@@ -1,6 +1,6 @@
 # News
 
-## v0.5.0 (unreleased)
+## v0.5.0 (2026-12-12)
 
 **First release whose defaults depart from GI 1985.** To keep the 1985
 prescription, pass `electric_exponent = 0.5` or use v0.4.2.
@@ -95,6 +95,8 @@ prescription, pass `electric_exponent = 0.5` or use v0.4.2.
   `multipole_fractions` returns the normalized amplitudes measured in
   χ_cJ → J/ψγ and ψ(2S) → γχ_cJ. New GIPaper check
   `audit_charmonium_multipoles.jl` compares them with CLEO and BESIII.
+  It is opt-in: `PhotonEmission` remains the default operator, and adding
+  `MultipolePhotonEmission` changes none of its values.
   ([#27](https://github.com/mmikhasenko/GIModel.jl/issues/27))
 - Inverse singlet E1 transitions (¹S₀ → ¹P₁) are supported. Before, they threw
   an error.
