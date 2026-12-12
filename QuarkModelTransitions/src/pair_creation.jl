@@ -172,8 +172,8 @@ function (wave::_SampledMomentumWave)(q::Real)
            (-2t3 + 3t2) * fv[i+1] + (t3 - t2) * m1
 end
 
-_momentum_callable(wave::OscillatorMomentumWave) = wave
-_momentum_callable(wave::MeshMomentumWave) = _SampledMomentumWave(wave.p, wave.phi)
+_momentum_callable(wave::GIModel.OscillatorMomentumWave) = wave
+_momentum_callable(wave::GIModel.MeshMomentumWave) = _SampledMomentumWave(wave.p, wave.phi)
 
 """Radial momentum function `Φ_L` of one component; the `(−i)^L` phase is applied separately."""
 function _pair_momentum_wave(component)
